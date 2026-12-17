@@ -63,9 +63,9 @@ const xFeatureRegistry = (() => {
       features: features
         .filter(feature => feature.kind === 'post')
         .map(feature => {
-          const enabled = enabled(feature);
+          const isEnabled = enabled(feature);
           const match = feature.inspect(context);
-          return { id: feature.id, enabled, matched: Boolean(match) };
+          return { id: feature.id, enabled: isEnabled, matched: Boolean(match) };
         })
     };
   }

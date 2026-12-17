@@ -2,8 +2,8 @@
   "name": "clean-x",
   "private": true,
   "scripts": {
-    "test": "node --test tests/adapter.test.mjs tests/counters.test.mjs tests/security.test.mjs tests/settings.test.mjs tests/browser.test.mjs",
-    "test:unit": "node --test tests/adapter.test.mjs tests/counters.test.mjs tests/security.test.mjs tests/settings.test.mjs",
+    "test": "node --test tests/adapter.test.mjs tests/counters.test.mjs tests/registry.test.mjs tests/security.test.mjs tests/settings.test.mjs tests/browser.test.mjs",
+    "test:unit": "node --test tests/adapter.test.mjs tests/counters.test.mjs tests/registry.test.mjs tests/security.test.mjs tests/settings.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs"
   }
 }
