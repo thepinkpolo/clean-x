@@ -3,10 +3,11 @@
 (() => {
   const hiddenAttribute = 'data-xadblock-hidden';
   const uiAttribute = 'data-xadblock-ui';
-  const { inspect, mediaReplyRegions, rowSelector, headerMarker, watchedAttributes } = xAdblockRules;
-  const { kind: uiKind, photo, player, postActionsClass, selector, watchedAttributes: uiAttributes } = xAdblockUiRules;
+  const { selectors, ui, watchedAttributes } = xAdapter;
+  const { rowSelector, headerMarker } = selectors;
+  const { postActionsClass, photo, player } = ui;
   const nativeTooltips = xAdblockNativeTooltips;
-  const uiSelector = `${selector}, [${uiAttribute}]`;
+  const uiSelector = `${xFeatureRegistry.uiSelector()}, [${uiAttribute}]`;
   const candidates = new Set();
   const uiCandidates = new Set();
   const hidden = new Map();
@@ -24,7 +25,7 @@
     pathname = location.pathname;
     countedFeeds = new WeakMap();
     countedAnonymous = new WeakSet();
-    for (const region of mediaReplyRegions()) collectArticles(region, true);
+    for (const region of xPostContext.mediaReplyRegions()) collectArticles(region, true);
     schedule();
   }
 
@@ -127,7 +128,7 @@
         continue;
       }
       const subtree = record.type === 'attributes';
-      if (watchedAttributes.includes(record.attributeName) || record.type !== 'attributes') {
+      if (watchedAttributes.ads.includes(record.attributeName) || record.type !== 'attributes') {
         collectArticles(element, subtree);
       }
       collectUi(element, subtree);
@@ -157,7 +158,7 @@
     const pending = [];
     for (const article of candidates) {
       const previous = hidden.get(article);
-      const match = article.isConnected ? inspect(article) : null;
+      const match = article.isConnected ? xFeatureRegistry.inspectPost(article) : null;
       if (previous && previous.target === match?.target && previous.id === match.id &&
           previous.feed === match.feed && previous.target.hasAttribute(hiddenAttribute)) continue;
       if (previous) {
@@ -216,7 +217,7 @@
     for (const element of uiCandidates) {
       deferredUi.delete(element);
       const previous = hiddenUi.get(element);
-      const kind = element.isConnected && uiKind(element, nativeTooltips.getTitle);
+      const kind = element.isConnected && xFeatureRegistry.uiKind(element, nativeTooltips.getTitle);
       if (previous && previous === kind && countedUi.get(element)?.has(kind)) continue;
       if (previous) {
         element.removeAttribute(uiAttribute);
@@ -286,14 +287,17 @@
     schedule();
   }
 
-  function start() {
+  async function start() {
+    await xSettings.load();
+    xSettings.init();
+    xSettings.subscribe(() => scan());
     observer.observe(document.documentElement, {
       subtree: true,
       childList: true,
       characterData: true,
       attributes: true,
       attributeOldValue: true,
-      attributeFilter: [...new Set([...watchedAttributes, ...uiAttributes, 'title', 'style'])]
+      attributeFilter: [...new Set([...watchedAttributes.ads, ...watchedAttributes.ui, 'title', 'style'])]
     });
     scan();
   }

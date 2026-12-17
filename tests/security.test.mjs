@@ -6,6 +6,17 @@ import { hideTypes } from '../background/counters.mjs';
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
 
+async function walk(directory) {
+  const entries = await readdir(new URL(`${directory}/`, root), { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const path = `${directory}/${entry.name}`;
+    if (entry.isDirectory()) files.push(...await walk(path));
+    else files.push(path);
+  }
+  return files;
+}
+
 test('manifest has only the specified host scope, storage access and a closed network CSP', async () => {
   const manifest = JSON.parse(await read('manifest.json'));
   assert.deepEqual(Object.keys(manifest).sort(), [
@@ -38,9 +49,8 @@ test('runtime source has no network APIs, page storage, synthetic interactions o
     // A permalink or an on-screen label can contain the word analytics.
     /\b(?:setInterval|telemetry)\b|\banalytics\s*(?:[.(]|\[)/i
   ];
-  for (const directory of ['content', 'background', 'popup']) {
-    for (const name of await readdir(new URL(`${directory}/`, root))) {
-      const path = `${directory}/${name}`;
+  for (const directory of ['content', 'background', 'popup', 'shared']) {
+    for (const path of await walk(directory)) {
       const contents = await read(path);
       for (const pattern of blocked) assert.doesNotMatch(contents, pattern, path);
     }

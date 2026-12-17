@@ -14,7 +14,16 @@
     "matches": ["https://x.com/*", "https://twitter.com/*"],
     "world": "ISOLATED",
     "run_at": "document_idle",
-    "js": ["content/ad-rules.js", "content/ui-rules.js", "content/native-tooltips.js", "content/timeline.js"],
+    "js": [
+      "shared/settings.js",
+      "content/x-adapter.js",
+      "content/post-context.js",
+      "content/features/registry.js",
+      "content/features/ads.js",
+      "content/features/interface.js",
+      "content/native-tooltips.js",
+      "content/timeline.js"
+    ],
     "css": ["content/hide.css"]
   }],
   "action": {
