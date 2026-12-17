@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>Clean X right sidebar fixture</title>
+<main>
+  <article>
+    <div id="normal-post" dir="auto">Normal gönderi metni</div>
+    <a id="feed-premium-link" href="/i/premium_sign_up">Gönderi içindeki premium bağlantısı</a>
+  </article>
+</main>
+<aside>
+  <div id="right-sidebar">
+    <div>
+      <form id="search-form" aria-label="Ara" role="search">
+        <input aria-label="Arama sorgusu" data-testid="SearchBox_Search_Input" placeholder="Ara">
+      </form>
+    </div>
+    <section id="premium-promo">
+      <div>
+        <h2>Premium'a abone ol</h2>
+        <p>Reklamlardan kurtul, istatistikleri gör.</p>
+        <a href="/i/premium_sign_up">Abone ol</a>
+      </div>
+    </section>
+    <section id="live-section">
+      <h2>X'te Canlı</h2>
+      <ul data-fleetline-rows="true">
+        <li><a href="/i/spaces/1EmXyQnkndVjgq/peek">Canlı yayın</a></li>
+      </ul>
+    </section>
+    <section id="trends-section">
+      <h2>Neler oluyor</h2>
+      <ul>
+        <li>
+          <div role="link" data-href="/search?q=test&amp;src=trend_click&amp;vertical=trends">
+            <a aria-hidden="true" href="/search?q=test&amp;src=trend_click&amp;vertical=trends" tabindex="-1"></a>
+            <div>#test</div>
+          </div>
+        </li>
+      </ul>
+      <a href="/explore">Daha fazla göster</a>
+    </section>
+    <section id="who-section">
+      <h2>Kimi takip etmeli</h2>
+      <div data-who-to-follow="">
+        <div role="link" data-href="/StabilityAI">
+          <a aria-hidden="true" href="/StabilityAI" tabindex="-1"></a>
+          <div><a href="/StabilityAI">Stability AI</a><button type="button">Takip et</button></div>
+        </div>
+      </div>
+      <a href="/i/connect_people?user_id=1">Daha fazla göster</a>
+    </section>
+    <nav id="footer-nav" aria-label="Altbilgi">
+      <a href="https://x.com/tos" target="_blank" rel="noopener noreferrer nofollow">Şartlar</a>
+      <a href="https://x.com/privacy" target="_blank" rel="noopener noreferrer nofollow">Gizlilik</a>
+    </nav>
+  </div>
+</aside>
+</html>

@@ -21,7 +21,7 @@ const xFeatureRegistry = (() => {
     for (const feature of features) {
       if (feature.kind !== 'post' || !enabled(feature)) continue;
       const match = feature.inspect(context);
-      if (match) return match;
+      if (match) return { ...match, kind: feature.counterTypes?.[0] || 'ads' };
     }
     return null;
   }

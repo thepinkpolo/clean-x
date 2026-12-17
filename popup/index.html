@@ -22,58 +22,87 @@
       </div>
     </dl>
 
-    <section class="filters" aria-label="Filters" data-i18n-label="filtersLabel">
-      <h2 data-i18n="filtersLabel">Filters</h2>
-      <label class="toggle"><span data-i18n="featureAdsLabel">Ads</span><input type="checkbox" data-feature="ads"></label>
-      <label class="toggle"><span data-i18n="featureGrokLabel">Grok buttons</span><input type="checkbox" data-feature="grok"></label>
-      <label class="toggle"><span data-i18n="featureProfileCardsLabel">Profile cards</span><input type="checkbox" data-feature="profileCards"></label>
-      <label class="toggle"><span data-i18n="featureTooltipsLabel">Tooltips</span><input type="checkbox" data-feature="tooltips"></label>
-      <label class="toggle"><span data-i18n="featureMediaControlsLabel">Media controls</span><input type="checkbox" data-feature="mediaControls"></label>
-      <details class="sidebar-settings">
-        <summary data-i18n="sidebarSectionLabel">Sidebar</summary>
-        <div class="sidebar-list">
-          <label class="toggle"><span data-i18n="sidebarHomeLabel">Home</span><input type="checkbox" data-sidebar-item="home"></label>
-          <label class="toggle"><span data-i18n="sidebarExploreLabel">Explore</span><input type="checkbox" data-sidebar-item="explore"></label>
-          <label class="toggle"><span data-i18n="sidebarNotificationsLabel">Notifications</span><input type="checkbox" data-sidebar-item="notifications"></label>
-          <label class="toggle"><span data-i18n="sidebarFollowLabel">Follow</span><input type="checkbox" data-sidebar-item="follow"></label>
-          <label class="toggle"><span data-i18n="sidebarChatLabel">Chat</span><input type="checkbox" data-sidebar-item="chat"></label>
-          <label class="toggle"><span data-i18n="sidebarCallsLabel">Calls</span><input type="checkbox" data-sidebar-item="calls"></label>
-          <label class="toggle"><span data-i18n="sidebarGrokLabel">Grok</span><input type="checkbox" data-sidebar-item="grok"></label>
-          <label class="toggle"><span data-i18n="sidebarHistoryLabel">History</span><input type="checkbox" data-sidebar-item="history"></label>
-          <label class="toggle"><span data-i18n="sidebarCreatorStudioLabel">Creator Studio</span><input type="checkbox" data-sidebar-item="creatorStudio"></label>
-          <label class="toggle"><span data-i18n="sidebarArticlesLabel">Articles</span><input type="checkbox" data-sidebar-item="articles"></label>
-          <label class="toggle"><span data-i18n="sidebarPremiumLabel">Premium</span><input type="checkbox" data-sidebar-item="premium"></label>
-          <label class="toggle"><span data-i18n="sidebarProfileLabel">Profile</span><input type="checkbox" data-sidebar-item="profile"></label>
-          <label class="toggle"><span data-i18n="sidebarMoreLabel">More</span><input type="checkbox" data-sidebar-item="more"></label>
-          <label class="toggle"><span data-i18n="sidebarComposeLabel">Compose</span><input type="checkbox" data-sidebar-item="compose"></label>
-        </div>
-      </details>
-      <p class="error" id="settings-error" role="alert" hidden data-i18n="settingsErrorMessage">Settings could not be saved.</p>
-    </section>
-
-    <dl class="breakdown" aria-label="All-time counts by type" data-i18n-label="breakdownLabel">
-      <div><dt data-i18n="adsLabel">Ads</dt><dd data-counter="ads">—</dd></div>
-      <div><dt data-i18n="grokLabel">Grok buttons</dt><dd data-counter="grokButtons">—</dd></div>
-      <div><dt data-i18n="profileCardsLabel">Profile cards</dt><dd data-counter="profileCards">—</dd></div>
-      <div><dt data-i18n="tooltipsLabel">Tooltips</dt><dd data-counter="tooltips">—</dd></div>
-      <div><dt data-i18n="pipLabel">Picture-in-picture buttons</dt><dd data-counter="pipButtons">—</dd></div>
-      <div><dt data-i18n="captionsLabel">Caption buttons</dt><dd data-counter="captionButtons">—</dd></div>
-      <div><dt data-i18n="videoSettingsLabel">Video settings buttons</dt><dd data-counter="videoSettingsButtons">—</dd></div>
-      <div><dt data-i18n="imageEditLabel">Image edit buttons</dt><dd data-counter="imageEditButtons">—</dd></div>
-      <div><dt data-i18n="sidebarLabel">Sidebar items</dt><dd data-counter="sidebarItems">—</dd></div>
-    </dl>
-
-    <section class="data" aria-label="Settings and data" data-i18n-label="dataLabel">
-      <h2 data-i18n="dataLabel">Settings and data</h2>
-      <div class="data-actions">
-        <button type="button" id="reset-stats" data-i18n="resetStatsLabel">Reset counters</button>
-        <button type="button" id="export-settings" data-i18n="exportSettingsLabel">Export settings</button>
-        <button type="button" id="import-settings" data-i18n="importSettingsLabel">Import settings</button>
+    <details class="section" id="section-filters" open>
+      <summary data-i18n="filtersLabel">Filters</summary>
+      <div class="section-body">
+        <label class="toggle"><span data-i18n="featureAdsLabel">Ads</span><input type="checkbox" data-feature="ads"></label>
+        <label class="toggle"><span data-i18n="featureGrokLabel">Grok buttons</span><input type="checkbox" data-feature="grok"></label>
+        <label class="toggle"><span data-i18n="featureProfileCardsLabel">Profile cards</span><input type="checkbox" data-feature="profileCards"></label>
+        <label class="toggle"><span data-i18n="featureTooltipsLabel">Tooltips</span><input type="checkbox" data-feature="tooltips"></label>
+        <label class="toggle"><span data-i18n="featureMediaControlsLabel">Media controls</span><input type="checkbox" data-feature="mediaControls"></label>
       </div>
-      <textarea id="settings-json" rows="3" spellcheck="false" aria-label="Settings JSON" data-i18n-label="settingsJsonLabel"></textarea>
-      <p class="status" id="settings-status" role="status" hidden></p>
-    </section>
+    </details>
 
+    <details class="section" id="section-sidebar">
+      <summary data-i18n="sidebarSectionLabel">Sidebar</summary>
+      <div class="section-body toggle-list">
+        <label class="toggle"><span data-i18n="sidebarHomeLabel">Home</span><input type="checkbox" data-sidebar-item="home"></label>
+        <label class="toggle"><span data-i18n="sidebarExploreLabel">Explore</span><input type="checkbox" data-sidebar-item="explore"></label>
+        <label class="toggle"><span data-i18n="sidebarNotificationsLabel">Notifications</span><input type="checkbox" data-sidebar-item="notifications"></label>
+        <label class="toggle"><span data-i18n="sidebarFollowLabel">Follow</span><input type="checkbox" data-sidebar-item="follow"></label>
+        <label class="toggle"><span data-i18n="sidebarChatLabel">Chat</span><input type="checkbox" data-sidebar-item="chat"></label>
+        <label class="toggle"><span data-i18n="sidebarCallsLabel">Calls</span><input type="checkbox" data-sidebar-item="calls"></label>
+        <label class="toggle"><span data-i18n="sidebarGrokLabel">Grok</span><input type="checkbox" data-sidebar-item="grok"></label>
+        <label class="toggle"><span data-i18n="sidebarHistoryLabel">History</span><input type="checkbox" data-sidebar-item="history"></label>
+        <label class="toggle"><span data-i18n="sidebarCreatorStudioLabel">Creator Studio</span><input type="checkbox" data-sidebar-item="creatorStudio"></label>
+        <label class="toggle"><span data-i18n="sidebarArticlesLabel">Articles</span><input type="checkbox" data-sidebar-item="articles"></label>
+        <label class="toggle"><span data-i18n="sidebarPremiumLabel">Premium</span><input type="checkbox" data-sidebar-item="premium"></label>
+        <label class="toggle"><span data-i18n="sidebarProfileLabel">Profile</span><input type="checkbox" data-sidebar-item="profile"></label>
+        <label class="toggle"><span data-i18n="sidebarMoreLabel">More</span><input type="checkbox" data-sidebar-item="more"></label>
+        <label class="toggle"><span data-i18n="sidebarComposeLabel">Compose</span><input type="checkbox" data-sidebar-item="compose"></label>
+      </div>
+    </details>
+
+    <details class="section" id="section-right-sidebar">
+      <summary data-i18n="rightSidebarSectionLabel">Right sidebar</summary>
+      <div class="section-body toggle-list">
+        <label class="toggle"><span data-i18n="rightSidebarTrendsLabel">Trends</span><input type="checkbox" data-right-sidebar-item="trends"></label>
+        <label class="toggle"><span data-i18n="rightSidebarWhoToFollowLabel">Who to follow</span><input type="checkbox" data-right-sidebar-item="whoToFollow"></label>
+        <label class="toggle"><span data-i18n="rightSidebarPremiumLabel">Premium</span><input type="checkbox" data-right-sidebar-item="premium"></label>
+        <label class="toggle"><span data-i18n="rightSidebarLiveLabel">Live</span><input type="checkbox" data-right-sidebar-item="live"></label>
+        <label class="toggle"><span data-i18n="rightSidebarFooterLabel">Footer</span><input type="checkbox" data-right-sidebar-item="footer"></label>
+      </div>
+    </details>
+
+    <details class="section" id="section-timeline">
+      <summary data-i18n="timelineSectionLabel">Timeline</summary>
+      <div class="section-body toggle-list">
+        <label class="toggle"><span data-i18n="hideRepostsLabel">Hide reposts</span><input type="checkbox" data-timeline-filter="hideReposts"></label>
+        <label class="toggle"><span data-i18n="hideRepliesLabel">Hide replies</span><input type="checkbox" data-timeline-filter="hideReplies"></label>
+      </div>
+    </details>
+
+    <details class="section" id="section-counts">
+      <summary data-i18n="breakdownLabel">All-time counts by type</summary>
+      <dl class="breakdown" aria-label="All-time counts by type" data-i18n-label="breakdownLabel">
+        <div><dt data-i18n="adsLabel">Ads</dt><dd data-counter="ads">—</dd></div>
+        <div><dt data-i18n="grokLabel">Grok buttons</dt><dd data-counter="grokButtons">—</dd></div>
+        <div><dt data-i18n="profileCardsLabel">Profile cards</dt><dd data-counter="profileCards">—</dd></div>
+        <div><dt data-i18n="tooltipsLabel">Tooltips</dt><dd data-counter="tooltips">—</dd></div>
+        <div><dt data-i18n="pipLabel">Picture-in-picture buttons</dt><dd data-counter="pipButtons">—</dd></div>
+        <div><dt data-i18n="captionsLabel">Caption buttons</dt><dd data-counter="captionButtons">—</dd></div>
+        <div><dt data-i18n="videoSettingsLabel">Video settings buttons</dt><dd data-counter="videoSettingsButtons">—</dd></div>
+        <div><dt data-i18n="imageEditLabel">Image edit buttons</dt><dd data-counter="imageEditButtons">—</dd></div>
+        <div><dt data-i18n="sidebarLabel">Sidebar items</dt><dd data-counter="sidebarItems">—</dd></div>
+        <div><dt data-i18n="rightSidebarLabel">Right sidebar items</dt><dd data-counter="rightSidebarItems">—</dd></div>
+        <div><dt data-i18n="timelineFiltersLabel">Timeline filters</dt><dd data-counter="timelineFilters">—</dd></div>
+      </dl>
+    </details>
+
+    <details class="section" id="section-data">
+      <summary data-i18n="dataLabel">Settings and data</summary>
+      <div class="section-body">
+        <div class="data-actions">
+          <button type="button" id="reset-stats" data-i18n="resetStatsLabel">Reset counters</button>
+          <button type="button" id="export-settings" data-i18n="exportSettingsLabel">Export settings</button>
+          <button type="button" id="import-settings" data-i18n="importSettingsLabel">Import settings</button>
+        </div>
+        <textarea id="settings-json" rows="3" spellcheck="false" aria-label="Settings JSON" data-i18n-label="settingsJsonLabel"></textarea>
+        <p class="status" id="settings-status" role="status" hidden></p>
+      </div>
+    </details>
+
+    <p class="error" id="settings-error" role="alert" hidden data-i18n="settingsErrorMessage">Settings could not be saved.</p>
     <p class="error" id="error" role="alert" hidden data-i18n="errorMessage">Statistics could not be loaded.</p>
   </main>
 </body>

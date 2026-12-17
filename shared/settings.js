@@ -2,7 +2,7 @@
 
 // Versioned settings shared by the content scripts and popup.
 const xSettings = (() => {
-  const version = 2;
+  const version = 3;
   const featureDefaults = Object.freeze({
     ads: true,
     grok: true,
@@ -26,7 +26,23 @@ const xSettings = (() => {
     more: true,
     compose: true
   });
-  const defaults = Object.freeze({ features: featureDefaults, sidebar: sidebarDefaults });
+  const rightSidebarDefaults = Object.freeze({
+    trends: true,
+    whoToFollow: true,
+    premium: true,
+    live: true,
+    footer: true
+  });
+  const timelineDefaults = Object.freeze({
+    hideReposts: false,
+    hideReplies: false
+  });
+  const defaults = Object.freeze({
+    features: featureDefaults,
+    sidebar: sidebarDefaults,
+    rightSidebar: rightSidebarDefaults,
+    timeline: timelineDefaults
+  });
   const listeners = new Set();
   let current = normalize();
   let initialized = false;
@@ -35,12 +51,14 @@ const xSettings = (() => {
     const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
     const baseFeatures = base?.features || featureDefaults;
     const baseSidebar = base?.sidebar || sidebarDefaults;
-    const sourceFeatures = source.features && typeof source.features === 'object' && !Array.isArray(source.features)
-      ? source.features
-      : {};
-    const sourceSidebar = source.sidebar && typeof source.sidebar === 'object' && !Array.isArray(source.sidebar)
-      ? source.sidebar
-      : {};
+    const baseRightSidebar = base?.rightSidebar || rightSidebarDefaults;
+    const baseTimeline = base?.timeline || timelineDefaults;
+    const section = (value, fallback) =>
+      value && typeof value === 'object' && !Array.isArray(value) ? value : fallback;
+    const sourceFeatures = section(source.features, {});
+    const sourceSidebar = section(source.sidebar, {});
+    const sourceRightSidebar = section(source.rightSidebar, {});
+    const sourceTimeline = section(source.timeline, {});
     const features = {};
     for (const id of Object.keys(featureDefaults)) {
       const value = sourceFeatures[id];
@@ -51,20 +69,35 @@ const xSettings = (() => {
       const value = sourceSidebar[id];
       sidebar[id] = typeof value === 'boolean' ? value : baseSidebar[id];
     }
-    return { version, features, sidebar };
+    const rightSidebar = {};
+    for (const id of Object.keys(rightSidebarDefaults)) {
+      const value = sourceRightSidebar[id];
+      rightSidebar[id] = typeof value === 'boolean' ? value : baseRightSidebar[id];
+    }
+    const timeline = {};
+    for (const id of Object.keys(timelineDefaults)) {
+      const value = sourceTimeline[id];
+      timeline[id] = typeof value === 'boolean' ? value : baseTimeline[id];
+    }
+    return { version, features, sidebar, rightSidebar, timeline };
   }
 
   function clone(settings = current) {
     return {
       version: settings.version,
       features: { ...settings.features },
-      sidebar: { ...settings.sidebar }
+      sidebar: { ...settings.sidebar },
+      rightSidebar: { ...settings.rightSidebar },
+      timeline: { ...settings.timeline }
     };
   }
 
   function same(left, right) {
-    return Object.keys(featureDefaults).every(id => left.features[id] === right.features[id]) &&
-      Object.keys(sidebarDefaults).every(id => left.sidebar[id] === right.sidebar[id]);
+    const groupSame = (a, b) => Object.keys(a).every(id => a[id] === b[id]);
+    return groupSame(left.features, right.features) &&
+      groupSame(left.sidebar, right.sidebar) &&
+      groupSame(left.rightSidebar, right.rightSidebar) &&
+      groupSame(left.timeline, right.timeline);
   }
 
   function notify() {
@@ -111,6 +144,14 @@ const xSettings = (() => {
     return current.sidebar[id] !== false;
   }
 
+  function isRightSidebarVisible(id) {
+    return current.rightSidebar[id] !== false;
+  }
+
+  function isTimelineFilterEnabled(id) {
+    return current.timeline[id] === true;
+  }
+
   function subscribe(listener) {
     listeners.add(listener);
     return () => listeners.delete(listener);
@@ -131,7 +172,9 @@ const xSettings = (() => {
     return save({
       version,
       features: { ...current.features, [id]: Boolean(enabled) },
-      sidebar: current.sidebar
+      sidebar: current.sidebar,
+      rightSidebar: current.rightSidebar,
+      timeline: current.timeline
     });
   }
 
@@ -140,7 +183,31 @@ const xSettings = (() => {
     return save({
       version,
       features: current.features,
-      sidebar: { ...current.sidebar, [id]: Boolean(visible) }
+      sidebar: { ...current.sidebar, [id]: Boolean(visible) },
+      rightSidebar: current.rightSidebar,
+      timeline: current.timeline
+    });
+  }
+
+  function setRightSidebarItem(id, visible) {
+    if (!Object.hasOwn(rightSidebarDefaults, id)) return Promise.resolve(clone());
+    return save({
+      version,
+      features: current.features,
+      sidebar: current.sidebar,
+      rightSidebar: { ...current.rightSidebar, [id]: Boolean(visible) },
+      timeline: current.timeline
+    });
+  }
+
+  function setTimelineFilter(id, enabled) {
+    if (!Object.hasOwn(timelineDefaults, id)) return Promise.resolve(clone());
+    return save({
+      version,
+      features: current.features,
+      sidebar: current.sidebar,
+      rightSidebar: current.rightSidebar,
+      timeline: { ...current.timeline, [id]: Boolean(enabled) }
     });
   }
 
@@ -155,10 +222,11 @@ const xSettings = (() => {
     } catch {
       throw new Error('Invalid settings JSON');
     }
+    const invalidSection = value =>
+      value !== undefined && (!value || typeof value !== 'object' || Array.isArray(value));
     if (!raw || typeof raw !== 'object' || Array.isArray(raw) ||
         !raw.features || typeof raw.features !== 'object' || Array.isArray(raw.features) ||
-        (raw.sidebar !== undefined &&
-          (!raw.sidebar || typeof raw.sidebar !== 'object' || Array.isArray(raw.sidebar)))) {
+        invalidSection(raw.sidebar) || invalidSection(raw.rightSidebar) || invalidSection(raw.timeline)) {
       throw new Error('Invalid settings object');
     }
     return save(normalize(raw, current));
@@ -168,14 +236,20 @@ const xSettings = (() => {
     version,
     featureDefaults,
     sidebarDefaults,
+    rightSidebarDefaults,
+    timelineDefaults,
     load,
     init,
     get,
     isEnabled,
     isSidebarVisible,
+    isRightSidebarVisible,
+    isTimelineFilterEnabled,
     subscribe,
     setFeature,
     setSidebarItem,
+    setRightSidebarItem,
+    setTimelineFilter,
     exportSettings,
     importSettings
   };

@@ -41,7 +41,9 @@ const xAdapter = (() => {
     text: '[data-testid="tweetText"], [id$="-text"]',
     attachments: '[id$="-attachments"]',
     quote: '[data-testid="quoteTweet"], [data-slot="embedded-tweet-frame"]',
-    card: '[data-testid="card.wrapper"]'
+    card: '[data-testid="card.wrapper"]',
+    socialContext: '[data-testid="socialContext"]',
+    replyMarkers: '[data-testid="replyContext"], [data-testid="replyIndicator"], [data-testid="tweetReplyContext"]'
   };
 
   const statusPath = /^(?:https:\/\/(?:x\.com|twitter\.com))?\/(?<handle>[a-z0-9_]{1,15})\/status\/(?<id>\d{1,25})\/?$/i;
@@ -107,10 +109,20 @@ const xAdapter = (() => {
     ].join(', '),
     profileActions: /^(?:follow|following|unfollow|profile summary|takip et|takip ediliyor|takibi bırak|profil özeti)$/i,
     sidebarRoot: '[data-rail-overflow]',
-    sidebarItem: '[data-rail-overflow] nav a[href], [data-rail-overflow] nav button[data-slot="xds-menu-trigger"], [data-rail-overflow] a[href="/compose/post"]'
+    sidebarItem: '[data-rail-overflow] nav a[href], [data-rail-overflow] nav button[data-slot="xds-menu-trigger"], [data-rail-overflow] a[href="/compose/post"]',
+    rightSidebar: {
+      trends: 'section:has([data-href*="src=trend_click"], a[href*="src=trend_click"], [data-href*="vertical=trends"], a[href*="vertical=trends"])',
+      whoToFollow: 'section:has([data-who-to-follow])',
+      premium: 'section:has(a[href^="/i/premium_sign_up"])',
+      live: 'section:has([data-fleetline-rows], a[href^="/i/spaces/"])',
+      footer: 'nav:has(a[href*="x.com/tos"], a[href*="x.com/privacy"])'
+    }
   };
 
   ui.imageEdit = `:is(article, [aria-modal="true"]) :is(${button}, a[href]):is(${ui.imageEditHook}, [title])`;
+  ui.rightSidebarSelector = Object.values(ui.rightSidebar).join(', ');
+
+  const repostText = /(?:reposted|reposted by|yeniden paylaştı|yeniden paylaşıldı|yeniden gönderdi|yeniden gönderildi)/i;
 
   const sidebarRoutes = new Map([
     ['/home', 'home'],
@@ -150,6 +162,26 @@ const xAdapter = (() => {
     if (icon === 'icon-person' || icon === 'icon-person-fill') return 'profile';
     const label = normalizeLabel(element.textContent || '').toLowerCase();
     return label === 'profil' || label === 'profile' ? 'profile' : null;
+  }
+
+  function rightSidebarItemId(element) {
+    if (!element || element.closest('article')) return null;
+    if (element.matches(ui.rightSidebar.footer)) return 'footer';
+    if (!element.matches('section')) return null;
+    if (element.matches(ui.rightSidebar.whoToFollow)) return 'whoToFollow';
+    if (element.matches(ui.rightSidebar.trends)) return 'trends';
+    if (element.matches(ui.rightSidebar.live)) return 'live';
+    if (element.matches(ui.rightSidebar.premium)) return 'premium';
+    return null;
+  }
+
+  function isRepost(context) {
+    return [...context.article.querySelectorAll(selectors.socialContext)].some(node =>
+      repostText.test(normalizeLabel(node.textContent || '')));
+  }
+
+  function isReply(context) {
+    return Boolean(context.article.querySelector(selectors.replyMarkers));
   }
 
   function parseStatus(href) {
@@ -205,6 +237,9 @@ const xAdapter = (() => {
     normalizeLabel,
     parseAdLabel,
     hasTwclidUrl,
-    sidebarItemId
+    sidebarItemId,
+    rightSidebarItemId,
+    isRepost,
+    isReply
   };
 })();

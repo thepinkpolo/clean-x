@@ -14,6 +14,8 @@ const total = document.getElementById('total');
 const breakdown = document.querySelectorAll('[data-counter]');
 const featureInputs = document.querySelectorAll('[data-feature]');
 const sidebarInputs = document.querySelectorAll('[data-sidebar-item]');
+const rightSidebarInputs = document.querySelectorAll('[data-right-sidebar-item]');
+const timelineInputs = document.querySelectorAll('[data-timeline-filter]');
 let reading = false;
 let refreshQueued = false;
 let resetPending = false;
@@ -57,6 +59,12 @@ function syncSettings() {
   for (const input of sidebarInputs) {
     input.checked = xSettings.isSidebarVisible(input.dataset.sidebarItem);
   }
+  for (const input of rightSidebarInputs) {
+    input.checked = xSettings.isRightSidebarVisible(input.dataset.rightSidebarItem);
+  }
+  for (const input of timelineInputs) {
+    input.checked = xSettings.isTimelineFilterEnabled(input.dataset.timelineFilter);
+  }
 }
 
 async function refresh() {
@@ -99,6 +107,18 @@ for (const input of featureInputs) {
 for (const input of sidebarInputs) {
   input.addEventListener('change', () => {
     saveSetting(input, () => xSettings.setSidebarItem(input.dataset.sidebarItem, input.checked));
+  });
+}
+
+for (const input of rightSidebarInputs) {
+  input.addEventListener('change', () => {
+    saveSetting(input, () => xSettings.setRightSidebarItem(input.dataset.rightSidebarItem, input.checked));
+  });
+}
+
+for (const input of timelineInputs) {
+  input.addEventListener('change', () => {
+    saveSetting(input, () => xSettings.setTimelineFilter(input.dataset.timelineFilter, input.checked));
   });
 }
 

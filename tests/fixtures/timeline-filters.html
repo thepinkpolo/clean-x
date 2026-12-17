@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>Clean X timeline filters fixture</title>
+<main>
+  <ul>
+    <li id="normal-post">
+      <div role="article" data-href="/normal/status/900" data-navigation-stop>
+        <a aria-hidden="true" tabindex="-1" href="/normal/status/900"></a>
+        <article role="none">
+          <div data-testid="socialContext">Sabitlenmiş gönderi</div>
+          <div dir="auto" lang="tr"><span>Normal gönderi</span></div>
+          <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+        </article>
+      </div>
+    </li>
+    <li id="repost-post">
+      <div role="article" data-href="/reposter/status/901" data-navigation-stop>
+        <a aria-hidden="true" tabindex="-1" href="/reposter/status/901"></a>
+        <article role="none">
+          <div data-testid="socialContext">Yeniden paylaştı</div>
+          <div dir="auto" lang="tr"><span>Yeniden paylaşılan gönderi</span></div>
+          <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+        </article>
+      </div>
+    </li>
+    <li id="reply-post">
+      <div role="article" data-href="/replier/status/902" data-navigation-stop>
+        <a aria-hidden="true" tabindex="-1" href="/replier/status/902"></a>
+        <article role="none">
+          <div data-testid="replyContext">Replying to @someone</div>
+          <div dir="auto" lang="tr"><span>Yanıt gönderisi</span></div>
+          <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+        </article>
+      </div>
+    </li>
+  </ul>
+</main>
+</html>

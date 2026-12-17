@@ -189,13 +189,13 @@
     for (const [article, { feed, id, target }] of hidden) {
       if (id && article.isConnected && target.hasAttribute(hiddenAttribute)) rememberId(activeIds, feed, id);
     }
-    let count = 0;
     for (const { article, target, id, feed } of pending) {
       target.setAttribute(hiddenAttribute, '1');
       hidden.set(article, { target, id, feed });
     }
 
-    for (const { article, target, id, feed } of pending) {
+    const countedByKind = {};
+    for (const { article, target, id, feed, kind } of pending) {
       if (getComputedStyle(target).display !== 'none' && getComputedStyle(article).display !== 'none') {
         target.removeAttribute(hiddenAttribute);
         hidden.delete(article);
@@ -207,9 +207,12 @@
         if (countedAnonymous.has(article)) continue;
         countedAnonymous.add(article);
       }
-      count++;
+      const counter = kind || 'ads';
+      countedByKind[counter] = (countedByKind[counter] || 0) + 1;
     }
-    if (count) counts.ads = count;
+    for (const [counter, amount] of Object.entries(countedByKind)) {
+      counts[counter] = (counts[counter] || 0) + amount;
+    }
   }
 
   function hideUi(counts) {

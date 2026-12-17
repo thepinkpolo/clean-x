@@ -18,12 +18,15 @@ const mediaSidebar = await readFile(new URL('./fixtures/media-sidebar.html', imp
 const imageAd = await readFile(new URL('./fixtures/image-ad.html', import.meta.url), 'utf8');
 const headerLabel = await readFile(new URL('./fixtures/header-label.html', import.meta.url), 'utf8');
 const sidebarPage = await readFile(new URL('./fixtures/sidebar.html', import.meta.url), 'utf8');
+const rightSidebarPage = await readFile(new URL('./fixtures/right-sidebar.html', import.meta.url), 'utf8');
+const timelineFiltersPage = await readFile(new URL('./fixtures/timeline-filters.html', import.meta.url), 'utf8');
 const virtualReplies = await readFile(new URL('./fixtures/virtual-replies.html', import.meta.url), 'utf8');
 const fixtures = new Map([
   ['/home', fixture], ['/fixture/status/200', discussion], ['/fixture/ui', interfacePage],
   ['/fixture/status/200/photo/1', mediaViewer], ['/fixture/status/300', imageAd],
   ['/fixture/status/400', virtualReplies], ['/fixture/header-label', headerLabel],
-  ['/fixture/status/500/photo/1', mediaSidebar], ['/fixture/sidebar', sidebarPage]
+  ['/fixture/status/500/photo/1', mediaSidebar], ['/fixture/sidebar', sidebarPage],
+  ['/fixture/right-sidebar', rightSidebarPage], ['/fixture/timeline-filters', timelineFiltersPage]
 ]);
 const hiddenAttribute = 'data-xadblock-hidden';
 
@@ -88,6 +91,14 @@ async function openFixture(context, path) {
   const page = await context.newPage();
   await page.goto(`https://x.com${path}`);
   return page;
+}
+
+async function openPopupSection(popup, id) {
+  const section = popup.locator(`#${id}`);
+  if (!(await section.evaluate(node => node.open))) {
+    await popup.locator(`#${id} > summary`).click();
+  }
+  await popup.waitForFunction(id => document.getElementById(id)?.open === true, id);
 }
 
 const waitForText = (page, selector, value) => page.waitForFunction(
@@ -241,7 +252,7 @@ test('unpacked Chromium extension hides, restores, counts, localizes and persist
     assert.equal(retiredReply, false);
     assert.deepEqual(await readStats(popup), ['30']);
     await waitForText(popup, '[data-counter="ads"]', 30);
-    assert.equal(await popup.locator('.breakdown dd').count(), 9);
+    assert.equal(await popup.locator('.breakdown dd').count(), 11);
 
     if (process.env.X_ADBLOCK_POPUP_SCREENSHOT) {
       await popup.locator('main').screenshot({ path: process.env.X_ADBLOCK_POPUP_SCREENSHOT });
@@ -353,7 +364,7 @@ test('interface filters hide controls, cards and tooltips and persist counters a
     assert.equal(detachedTitle, 'Güncellenen profil bilgisi');
     await waitForTitle('#author', '');
     assert.deepEqual(await readStats(popup), ['19']);
-    assert.deepEqual(await popup.locator('.breakdown dd').allTextContents(), ['0', '2', '2', '7', '1', '2', '2', '3', '0']);
+    assert.deepEqual(await popup.locator('.breakdown dd').allTextContents(), ['0', '2', '2', '7', '1', '2', '2', '3', '0', '0', '0']);
     const { stats } = await worker.evaluate(() => chrome.storage.local.get('stats'));
     assert.deepEqual(Object.keys(stats).sort(), ['format', 'totalsByType']);
     assert.equal(await badge(worker), '');
@@ -620,7 +631,7 @@ test('sidebar items can be toggled individually and persisted', { timeout: 30000
     assert.equal(await page.locator('#x-logo').isVisible(), true);
     assert.equal(await page.locator('#account-menu').isVisible(), true);
 
-    await popup.locator('.sidebar-settings summary').click();
+    await openPopupSection(popup, 'section-sidebar');
     const sidebarInput = id => popup.locator(`[data-sidebar-item="${id}"]`);
     for (const id of ['home', 'explore', 'profile', 'more', 'compose']) {
       assert.equal(await sidebarInput(id).isChecked(), true);
@@ -649,9 +660,10 @@ test('sidebar items can be toggled individually and persisted', { timeout: 30000
     await waitForUi(page, '#nav-explore', true);
     await waitForUi(page, '#nav-profile', true);
 
+    await openPopupSection(popup, 'section-data');
     await popup.locator('#export-settings').click();
     const exported = JSON.parse(await popup.locator('#settings-json').inputValue());
-    assert.equal(exported.version, 2);
+    assert.equal(exported.version, 3);
     assert.equal(exported.sidebar.home, false);
     assert.equal(exported.sidebar.explore, false);
     assert.equal(exported.features.ads, true);
@@ -667,9 +679,68 @@ test('sidebar items can be toggled individually and persisted', { timeout: 30000
     await waitForUi(page, '#nav-notifications', true);
     await waitForUi(page, '#nav-explore', false);
     const { settings } = await worker.evaluate(() => chrome.storage.local.get('settings'));
-    assert.equal(settings.version, 2);
+    assert.equal(settings.version, 3);
     assert.equal(settings.sidebar.home, true);
     assert.equal(settings.sidebar.notifications, false);
+  });
+});
+
+test('right sidebar sections can be toggled individually', { timeout: 30000 }, async () => {
+  await withExtensionContext(async context => {
+    const { popup } = await openPopup(context);
+    const page = await openFixture(context, '/fixture/right-sidebar');
+    assert.equal(await page.locator('[data-xadblock-ui]').count(), 0);
+    for (const selector of ['#premium-promo', '#live-section', '#trends-section', '#who-section',
+      '#footer-nav', '#search-form', '#normal-post', '#feed-premium-link']) {
+      assert.equal(await page.locator(selector).isVisible(), true);
+    }
+
+    await openPopupSection(popup, 'section-right-sidebar');
+    const input = id => popup.locator(`[data-right-sidebar-item="${id}"]`);
+    for (const id of ['trends', 'whoToFollow', 'premium', 'live', 'footer']) {
+      assert.equal(await input(id).isChecked(), true);
+      await input(id).uncheck();
+    }
+    for (const selector of ['#trends-section', '#who-section', '#premium-promo', '#live-section', '#footer-nav']) {
+      await waitForUi(page, selector, true);
+    }
+    for (const selector of ['#search-form', '#normal-post', '#feed-premium-link']) {
+      assert.equal(await page.locator(selector).isVisible(), true);
+    }
+    await waitForText(popup, '[data-counter="rightSidebarItems"]', '5');
+
+    await input('trends').check();
+    await waitForUi(page, '#trends-section', false);
+    await input('trends').uncheck();
+    await waitForUi(page, '#trends-section', true);
+    assert.equal(await popup.locator('[data-counter="rightSidebarItems"]').textContent(), '5');
+  });
+});
+
+test('timeline filters hide reposts and replies only when enabled', { timeout: 30000 }, async () => {
+  await withExtensionContext(async context => {
+    const { popup } = await openPopup(context);
+    const page = await openFixture(context, '/fixture/timeline-filters');
+    await expectHidden(page, ['normal-post', 'repost-post', 'reply-post'], false);
+    await openPopupSection(popup, 'section-timeline');
+    const repost = popup.locator('[data-timeline-filter="hideReposts"]');
+    const reply = popup.locator('[data-timeline-filter="hideReplies"]');
+    assert.equal(await repost.isChecked(), false);
+    assert.equal(await reply.isChecked(), false);
+
+    await repost.check();
+    await waitForHide(page, '#repost-post', true);
+    await expectHidden(page, ['normal-post', 'reply-post'], false);
+    await reply.check();
+    await waitForHide(page, '#reply-post', true);
+    await waitForText(popup, '[data-counter="timelineFilters"]', '2');
+
+    await repost.uncheck();
+    await waitForHide(page, '#repost-post', false);
+    await reply.uncheck();
+    await waitForHide(page, '#reply-post', false);
+    await expectHidden(page, ['normal-post', 'repost-post', 'reply-post'], false);
+    assert.equal(await popup.locator('[data-counter="timelineFilters"]').textContent(), '2');
   });
 });
 
@@ -679,6 +750,7 @@ test('popup resets counters and exports or imports settings safely', { timeout: 
     const timeline = await openTimeline(context, 'x.com');
     await waitForHide(timeline, '#turkish', true);
     await waitForText(popup, '#total', 12);
+    await openPopupSection(popup, 'section-data');
 
     const adsToggle = popup.locator('[data-feature="ads"]');
     await adsToggle.uncheck();
@@ -705,7 +777,7 @@ test('popup resets counters and exports or imports settings safely', { timeout: 
     assert.deepEqual(await readStats(popup), ['12']);
     await popup.locator('#reset-stats').click();
     await waitForText(popup, '#total', '0');
-    assert.deepEqual(await popup.locator('.breakdown dd').allTextContents(), Array(9).fill('0'));
+    assert.deepEqual(await popup.locator('.breakdown dd').allTextContents(), Array(11).fill('0'));
     assert.equal(await adsToggle.isChecked(), true);
     const { stats } = await worker.evaluate(() => chrome.storage.local.get('stats'));
     assert.equal(stats.totalsByType.ads, 0);

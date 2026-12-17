@@ -22,6 +22,8 @@
       "content/features/ads.js",
       "content/features/interface.js",
       "content/features/sidebar.js",
+      "content/features/right-sidebar.js",
+      "content/features/timeline-filters.js",
       "content/native-tooltips.js",
       "content/timeline.js"
     ],
