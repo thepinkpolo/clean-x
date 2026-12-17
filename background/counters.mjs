@@ -1,6 +1,6 @@
 export const hideTypes = [
   'ads', 'grokButtons', 'profileCards', 'tooltips', 'pipButtons', 'captionButtons', 'videoSettingsButtons',
-  'imageEditButtons', 'sidebarItems', 'rightSidebarItems', 'timelineFilters'
+  'imageEditButtons', 'sidebarItems', 'rightSidebarItems', 'timelineFilters', 'filters'
 ];
 
 const validCount = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;

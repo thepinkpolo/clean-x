@@ -2,7 +2,9 @@
 
 // Versioned settings shared by the content scripts and popup.
 const xSettings = (() => {
-  const version = 3;
+  const version = 4;
+  const maxListEntries = 200;
+  const maxEntryLength = 120;
   const featureDefaults = Object.freeze({
     ads: true,
     grok: true,
@@ -37,28 +39,56 @@ const xSettings = (() => {
     hideReposts: false,
     hideReplies: false
   });
+  const filterDefaults = Object.freeze({
+    enabled: true,
+    wholeWord: false,
+    mutedWords: Object.freeze([]),
+    mutedAccounts: Object.freeze([])
+  });
   const defaults = Object.freeze({
     features: featureDefaults,
     sidebar: sidebarDefaults,
     rightSidebar: rightSidebarDefaults,
-    timeline: timelineDefaults
+    timeline: timelineDefaults,
+    filters: filterDefaults
   });
   const listeners = new Set();
   let current = normalize();
   let initialized = false;
 
+  function section(value, fallback) {
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : fallback;
+  }
+
+  function normalizeList(value, fallback) {
+    if (!Array.isArray(value)) return [...fallback];
+    const seen = new Set();
+    const result = [];
+    for (const item of value) {
+      if (typeof item !== 'string') continue;
+      const trimmed = item.trim();
+      if (!trimmed || trimmed.length > maxEntryLength) continue;
+      const key = trimmed.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      result.push(trimmed);
+      if (result.length >= maxListEntries) break;
+    }
+    return result;
+  }
+
   function normalize(raw, base = defaults) {
-    const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    const source = section(raw, {});
     const baseFeatures = base?.features || featureDefaults;
     const baseSidebar = base?.sidebar || sidebarDefaults;
     const baseRightSidebar = base?.rightSidebar || rightSidebarDefaults;
     const baseTimeline = base?.timeline || timelineDefaults;
-    const section = (value, fallback) =>
-      value && typeof value === 'object' && !Array.isArray(value) ? value : fallback;
+    const baseFilters = base?.filters || filterDefaults;
     const sourceFeatures = section(source.features, {});
     const sourceSidebar = section(source.sidebar, {});
     const sourceRightSidebar = section(source.rightSidebar, {});
     const sourceTimeline = section(source.timeline, {});
+    const sourceFilters = section(source.filters, {});
     const features = {};
     for (const id of Object.keys(featureDefaults)) {
       const value = sourceFeatures[id];
@@ -79,7 +109,13 @@ const xSettings = (() => {
       const value = sourceTimeline[id];
       timeline[id] = typeof value === 'boolean' ? value : baseTimeline[id];
     }
-    return { version, features, sidebar, rightSidebar, timeline };
+    const filters = {
+      enabled: typeof sourceFilters.enabled === 'boolean' ? sourceFilters.enabled : baseFilters.enabled,
+      wholeWord: typeof sourceFilters.wholeWord === 'boolean' ? sourceFilters.wholeWord : baseFilters.wholeWord,
+      mutedWords: normalizeList(sourceFilters.mutedWords, baseFilters.mutedWords),
+      mutedAccounts: normalizeList(sourceFilters.mutedAccounts, baseFilters.mutedAccounts)
+    };
+    return { version, features, sidebar, rightSidebar, timeline, filters };
   }
 
   function clone(settings = current) {
@@ -88,8 +124,18 @@ const xSettings = (() => {
       features: { ...settings.features },
       sidebar: { ...settings.sidebar },
       rightSidebar: { ...settings.rightSidebar },
-      timeline: { ...settings.timeline }
+      timeline: { ...settings.timeline },
+      filters: {
+        enabled: settings.filters.enabled,
+        wholeWord: settings.filters.wholeWord,
+        mutedWords: [...settings.filters.mutedWords],
+        mutedAccounts: [...settings.filters.mutedAccounts]
+      }
     };
+  }
+
+  function sameList(left, right) {
+    return left.length === right.length && left.every((value, index) => value === right[index]);
   }
 
   function same(left, right) {
@@ -97,7 +143,11 @@ const xSettings = (() => {
     return groupSame(left.features, right.features) &&
       groupSame(left.sidebar, right.sidebar) &&
       groupSame(left.rightSidebar, right.rightSidebar) &&
-      groupSame(left.timeline, right.timeline);
+      groupSame(left.timeline, right.timeline) &&
+      left.filters.enabled === right.filters.enabled &&
+      left.filters.wholeWord === right.filters.wholeWord &&
+      sameList(left.filters.mutedWords, right.filters.mutedWords) &&
+      sameList(left.filters.mutedAccounts, right.filters.mutedAccounts);
   }
 
   function notify() {
@@ -136,6 +186,10 @@ const xSettings = (() => {
     return clone();
   }
 
+  function getFilters() {
+    return clone().filters;
+  }
+
   function isEnabled(id) {
     return current.features[id] !== false;
   }
@@ -170,44 +224,54 @@ const xSettings = (() => {
   function setFeature(id, enabled) {
     if (!Object.hasOwn(featureDefaults, id)) return Promise.resolve(clone());
     return save({
-      version,
-      features: { ...current.features, [id]: Boolean(enabled) },
-      sidebar: current.sidebar,
-      rightSidebar: current.rightSidebar,
-      timeline: current.timeline
+      ...current,
+      features: { ...current.features, [id]: Boolean(enabled) }
     });
   }
 
   function setSidebarItem(id, visible) {
     if (!Object.hasOwn(sidebarDefaults, id)) return Promise.resolve(clone());
     return save({
-      version,
-      features: current.features,
-      sidebar: { ...current.sidebar, [id]: Boolean(visible) },
-      rightSidebar: current.rightSidebar,
-      timeline: current.timeline
+      ...current,
+      sidebar: { ...current.sidebar, [id]: Boolean(visible) }
     });
   }
 
   function setRightSidebarItem(id, visible) {
     if (!Object.hasOwn(rightSidebarDefaults, id)) return Promise.resolve(clone());
     return save({
-      version,
-      features: current.features,
-      sidebar: current.sidebar,
-      rightSidebar: { ...current.rightSidebar, [id]: Boolean(visible) },
-      timeline: current.timeline
+      ...current,
+      rightSidebar: { ...current.rightSidebar, [id]: Boolean(visible) }
     });
   }
 
   function setTimelineFilter(id, enabled) {
     if (!Object.hasOwn(timelineDefaults, id)) return Promise.resolve(clone());
     return save({
-      version,
-      features: current.features,
-      sidebar: current.sidebar,
-      rightSidebar: current.rightSidebar,
+      ...current,
       timeline: { ...current.timeline, [id]: Boolean(enabled) }
+    });
+  }
+
+  function setFilterOption(id, enabled) {
+    if (id !== 'enabled' && id !== 'wholeWord') return Promise.resolve(clone());
+    return save({
+      ...current,
+      filters: { ...current.filters, [id]: Boolean(enabled) }
+    });
+  }
+
+  function setMutedWords(list) {
+    return save({
+      ...current,
+      filters: { ...current.filters, mutedWords: normalizeList(list, []) }
+    });
+  }
+
+  function setMutedAccounts(list) {
+    return save({
+      ...current,
+      filters: { ...current.filters, mutedAccounts: normalizeList(list, []) }
     });
   }
 
@@ -224,9 +288,13 @@ const xSettings = (() => {
     }
     const invalidSection = value =>
       value !== undefined && (!value || typeof value !== 'object' || Array.isArray(value));
+    const invalidList = value =>
+      value !== undefined && !Array.isArray(value);
     if (!raw || typeof raw !== 'object' || Array.isArray(raw) ||
         !raw.features || typeof raw.features !== 'object' || Array.isArray(raw.features) ||
-        invalidSection(raw.sidebar) || invalidSection(raw.rightSidebar) || invalidSection(raw.timeline)) {
+        invalidSection(raw.sidebar) || invalidSection(raw.rightSidebar) ||
+        invalidSection(raw.timeline) || invalidSection(raw.filters) ||
+        invalidList(raw.filters?.mutedWords) || invalidList(raw.filters?.mutedAccounts)) {
       throw new Error('Invalid settings object');
     }
     return save(normalize(raw, current));
@@ -238,9 +306,11 @@ const xSettings = (() => {
     sidebarDefaults,
     rightSidebarDefaults,
     timelineDefaults,
+    filterDefaults,
     load,
     init,
     get,
+    getFilters,
     isEnabled,
     isSidebarVisible,
     isRightSidebarVisible,
@@ -250,6 +320,9 @@ const xSettings = (() => {
     setSidebarItem,
     setRightSidebarItem,
     setTimelineFilter,
+    setFilterOption,
+    setMutedWords,
+    setMutedAccounts,
     exportSettings,
     importSettings
   };

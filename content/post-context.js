@@ -24,9 +24,17 @@ const xPostContext = (() => {
     return { feed, postId };
   }
 
+  function ownLookup(article, selector) {
+    const excluded = `${selectors.quote}, ${selectors.card}`;
+    for (const node of article.querySelectorAll(selector)) {
+      if (!node.closest(excluded)) return node;
+    }
+    return null;
+  }
+
   function withModel(context) {
     const { article, row, modern } = context;
-    const lookup = selector => article.querySelector(selector);
+    const lookup = selector => ownLookup(article, selector);
     Object.defineProperties(context, {
       author: { enumerable: true, get: () => lookup(selectors.author) },
       text: { enumerable: true, get: () => lookup(selectors.text) },

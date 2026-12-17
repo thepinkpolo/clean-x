@@ -72,7 +72,7 @@ test('locale messages, popup counters and all local icon files match the manifes
   const popup = await read('popup/index.html');
   const popupTypes = [...popup.matchAll(/data-counter="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(popupTypes, hideTypes);
-  for (const [, key] of popup.matchAll(/data-i18n(?:-label)?="([^"]+)"/g)) {
+  for (const [, key] of popup.matchAll(/data-i18n(?:-(?:label|placeholder))?="([^"]+)"/g)) {
     assert.ok(Object.hasOwn(en, key), `missing en locale key: ${key}`);
     assert.ok(Object.hasOwn(tr, key), `missing tr locale key: ${key}`);
   }

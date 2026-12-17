@@ -20,13 +20,15 @@ const headerLabel = await readFile(new URL('./fixtures/header-label.html', impor
 const sidebarPage = await readFile(new URL('./fixtures/sidebar.html', import.meta.url), 'utf8');
 const rightSidebarPage = await readFile(new URL('./fixtures/right-sidebar.html', import.meta.url), 'utf8');
 const timelineFiltersPage = await readFile(new URL('./fixtures/timeline-filters.html', import.meta.url), 'utf8');
+const mutedFiltersPage = await readFile(new URL('./fixtures/muted-filters.html', import.meta.url), 'utf8');
 const virtualReplies = await readFile(new URL('./fixtures/virtual-replies.html', import.meta.url), 'utf8');
 const fixtures = new Map([
   ['/home', fixture], ['/fixture/status/200', discussion], ['/fixture/ui', interfacePage],
   ['/fixture/status/200/photo/1', mediaViewer], ['/fixture/status/300', imageAd],
   ['/fixture/status/400', virtualReplies], ['/fixture/header-label', headerLabel],
   ['/fixture/status/500/photo/1', mediaSidebar], ['/fixture/sidebar', sidebarPage],
-  ['/fixture/right-sidebar', rightSidebarPage], ['/fixture/timeline-filters', timelineFiltersPage]
+  ['/fixture/right-sidebar', rightSidebarPage], ['/fixture/timeline-filters', timelineFiltersPage],
+  ['/fixture/muted-filters', mutedFiltersPage]
 ]);
 const hiddenAttribute = 'data-xadblock-hidden';
 
@@ -252,7 +254,7 @@ test('unpacked Chromium extension hides, restores, counts, localizes and persist
     assert.equal(retiredReply, false);
     assert.deepEqual(await readStats(popup), ['30']);
     await waitForText(popup, '[data-counter="ads"]', 30);
-    assert.equal(await popup.locator('.breakdown dd').count(), 11);
+    assert.equal(await popup.locator('.breakdown dd').count(), 12);
 
     if (process.env.X_ADBLOCK_POPUP_SCREENSHOT) {
       await popup.locator('main').screenshot({ path: process.env.X_ADBLOCK_POPUP_SCREENSHOT });
@@ -364,7 +366,7 @@ test('interface filters hide controls, cards and tooltips and persist counters a
     assert.equal(detachedTitle, 'Güncellenen profil bilgisi');
     await waitForTitle('#author', '');
     assert.deepEqual(await readStats(popup), ['19']);
-    assert.deepEqual(await popup.locator('.breakdown dd').allTextContents(), ['0', '2', '2', '7', '1', '2', '2', '3', '0', '0', '0']);
+    assert.deepEqual(await popup.locator('.breakdown dd').allTextContents(), ['0', '2', '2', '7', '1', '2', '2', '3', '0', '0', '0', '0']);
     const { stats } = await worker.evaluate(() => chrome.storage.local.get('stats'));
     assert.deepEqual(Object.keys(stats).sort(), ['format', 'totalsByType']);
     assert.equal(await badge(worker), '');
@@ -663,13 +665,13 @@ test('sidebar items can be toggled individually and persisted', { timeout: 30000
     await openPopupSection(popup, 'section-data');
     await popup.locator('#export-settings').click();
     const exported = JSON.parse(await popup.locator('#settings-json').inputValue());
-    assert.equal(exported.version, 3);
+    assert.equal(exported.version, 4);
     assert.equal(exported.sidebar.home, false);
     assert.equal(exported.sidebar.explore, false);
     assert.equal(exported.features.ads, true);
 
     await popup.locator('#settings-json').fill(JSON.stringify({
-      version: 2,
+      version: 3,
       features: { ads: true },
       sidebar: { home: true, explore: true, notifications: false }
     }));
@@ -679,7 +681,7 @@ test('sidebar items can be toggled individually and persisted', { timeout: 30000
     await waitForUi(page, '#nav-notifications', true);
     await waitForUi(page, '#nav-explore', false);
     const { settings } = await worker.evaluate(() => chrome.storage.local.get('settings'));
-    assert.equal(settings.version, 3);
+    assert.equal(settings.version, 4);
     assert.equal(settings.sidebar.home, true);
     assert.equal(settings.sidebar.notifications, false);
   });
@@ -744,6 +746,69 @@ test('timeline filters hide reposts and replies only when enabled', { timeout: 3
   });
 });
 
+test('word and account filters hide matching posts and restore when cleared', { timeout: 30000 }, async () => {
+  await withExtensionContext(async context => {
+    const { popup } = await openPopup(context);
+    const page = await openFixture(context, '/fixture/muted-filters');
+    const allPosts = ['post-normal', 'post-reklam', 'post-istanbul', 'post-test', 'post-testing',
+      'post-target', 'post-special', 'post-quote'];
+    await expectHidden(page, allPosts, false);
+    await openPopupSection(popup, 'section-muted');
+
+    const words = popup.locator('#muted-words');
+    const accounts = popup.locator('#muted-accounts');
+    const enabled = popup.locator('[data-filter-option="enabled"]');
+    const whole = popup.locator('[data-filter-option="wholeWord"]');
+    assert.equal(await enabled.isChecked(), true);
+    assert.equal(await whole.isChecked(), false);
+    assert.equal(await words.inputValue(), '');
+    assert.equal(await accounts.inputValue(), '');
+
+    const save = async (locator, value) => {
+      await locator.fill(value);
+      await locator.evaluate(node => node.dispatchEvent(new Event('change', { bubbles: true })));
+    };
+
+    await save(words, 'reklam\nİSTANBUL\nyasaklıkelime');
+    await waitForHide(page, '#post-reklam', true);
+    await waitForHide(page, '#post-istanbul', true);
+    await expectHidden(page, ['post-normal', 'post-quote', 'post-test', 'post-special', 'post-target'], false);
+    await waitForText(popup, '[data-counter="filters"]', '2');
+
+    await save(words, 'test');
+    await waitForHide(page, '#post-test', true);
+    await waitForHide(page, '#post-testing', true);
+    await waitForText(popup, '[data-counter="filters"]', '4');
+    await whole.check();
+    await waitForHide(page, '#post-testing', false);
+    await waitForHide(page, '#post-test', true);
+    await whole.uncheck();
+    await waitForHide(page, '#post-testing', true);
+    assert.equal(await popup.locator('[data-counter="filters"]').textContent(), '4');
+
+    await save(words, 'C++\n[özel]');
+    await waitForHide(page, '#post-special', true);
+    await expectHidden(page, ['post-test', 'post-testing', 'post-reklam', 'post-istanbul'], false);
+    await save(words, '');
+    await expectHidden(page, ['post-special', 'post-test', 'post-testing', 'post-reklam', 'post-istanbul'], false);
+
+    await save(accounts, 'https://x.com/TargetUser/');
+    await waitForHide(page, '#post-target', true);
+    await expectHidden(page, ['post-normal', 'post-special', 'post-quote'], false);
+    await save(accounts, '');
+    await waitForHide(page, '#post-target', false);
+
+    await save(words, 'reklam');
+    await waitForHide(page, '#post-reklam', true);
+    await enabled.uncheck();
+    await waitForHide(page, '#post-reklam', false);
+    await enabled.check();
+    await waitForHide(page, '#post-reklam', true);
+    await save(words, '');
+    await expectHidden(page, allPosts, false);
+  });
+});
+
 test('popup resets counters and exports or imports settings safely', { timeout: 30000 }, async () => {
   await withExtensionContext(async context => {
     const { worker, popup } = await openPopup(context);
@@ -777,7 +842,7 @@ test('popup resets counters and exports or imports settings safely', { timeout: 
     assert.deepEqual(await readStats(popup), ['12']);
     await popup.locator('#reset-stats').click();
     await waitForText(popup, '#total', '0');
-    assert.deepEqual(await popup.locator('.breakdown dd').allTextContents(), Array(11).fill('0'));
+    assert.deepEqual(await popup.locator('.breakdown dd').allTextContents(), Array(12).fill('0'));
     assert.equal(await adsToggle.isChecked(), true);
     const { stats } = await worker.evaluate(() => chrome.storage.local.get('stats'));
     assert.equal(stats.totalsByType.ads, 0);

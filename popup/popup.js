@@ -16,6 +16,9 @@ const featureInputs = document.querySelectorAll('[data-feature]');
 const sidebarInputs = document.querySelectorAll('[data-sidebar-item]');
 const rightSidebarInputs = document.querySelectorAll('[data-right-sidebar-item]');
 const timelineInputs = document.querySelectorAll('[data-timeline-filter]');
+const filterOptionInputs = document.querySelectorAll('[data-filter-option]');
+const mutedWordsInput = document.getElementById('muted-words');
+const mutedAccountsInput = document.getElementById('muted-accounts');
 let reading = false;
 let refreshQueued = false;
 let resetPending = false;
@@ -26,6 +29,9 @@ for (const element of document.querySelectorAll('[data-i18n]')) {
 }
 for (const element of document.querySelectorAll('[data-i18n-label]')) {
   element.setAttribute('aria-label', message(element.dataset.i18nLabel));
+}
+for (const element of document.querySelectorAll('[data-i18n-placeholder]')) {
+  element.setAttribute('placeholder', message(element.dataset.i18nPlaceholder));
 }
 
 const resetLabel = message('resetStatsLabel');
@@ -65,6 +71,12 @@ function syncSettings() {
   for (const input of timelineInputs) {
     input.checked = xSettings.isTimelineFilterEnabled(input.dataset.timelineFilter);
   }
+  const filters = xSettings.getFilters();
+  for (const input of filterOptionInputs) {
+    input.checked = filters[input.dataset.filterOption] === true;
+  }
+  mutedWordsInput.value = filters.mutedWords.join('\n');
+  mutedAccountsInput.value = filters.mutedAccounts.join('\n');
 }
 
 async function refresh() {
@@ -121,6 +133,24 @@ for (const input of timelineInputs) {
     saveSetting(input, () => xSettings.setTimelineFilter(input.dataset.timelineFilter, input.checked));
   });
 }
+
+for (const input of filterOptionInputs) {
+  input.addEventListener('change', () => {
+    saveSetting(input, () => xSettings.setFilterOption(input.dataset.filterOption, input.checked));
+  });
+}
+
+function parseLines(text) {
+  return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+}
+
+mutedWordsInput.addEventListener('change', () => {
+  saveSetting(mutedWordsInput, () => xSettings.setMutedWords(parseLines(mutedWordsInput.value)));
+});
+
+mutedAccountsInput.addEventListener('change', () => {
+  saveSetting(mutedAccountsInput, () => xSettings.setMutedAccounts(parseLines(mutedAccountsInput.value)));
+});
 
 resetButton.addEventListener('click', async () => {
   if (!resetPending) {

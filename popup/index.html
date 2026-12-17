@@ -72,6 +72,18 @@
       </div>
     </details>
 
+    <details class="section" id="section-muted">
+      <summary data-i18n="mutedSectionLabel">Words &amp; accounts</summary>
+      <div class="section-body">
+        <label class="toggle"><span data-i18n="mutedEnabledLabel">Enable word &amp; account filter</span><input type="checkbox" data-filter-option="enabled"></label>
+        <label class="toggle"><span data-i18n="mutedWholeWordLabel">Whole words only</span><input type="checkbox" data-filter-option="wholeWord"></label>
+        <label class="field-label" for="muted-words" data-i18n="mutedWordsLabel">Muted words</label>
+        <textarea id="muted-words" rows="3" spellcheck="false" placeholder="One word per line" data-i18n-placeholder="mutedWordsPlaceholder"></textarea>
+        <label class="field-label" for="muted-accounts" data-i18n="mutedAccountsLabel">Muted accounts</label>
+        <textarea id="muted-accounts" rows="3" spellcheck="false" placeholder="@handle or profile URL per line" data-i18n-placeholder="mutedAccountsPlaceholder"></textarea>
+      </div>
+    </details>
+
     <details class="section" id="section-counts">
       <summary data-i18n="breakdownLabel">All-time counts by type</summary>
       <dl class="breakdown" aria-label="All-time counts by type" data-i18n-label="breakdownLabel">
@@ -86,6 +98,7 @@
         <div><dt data-i18n="sidebarLabel">Sidebar items</dt><dd data-counter="sidebarItems">—</dd></div>
         <div><dt data-i18n="rightSidebarLabel">Right sidebar items</dt><dd data-counter="rightSidebarItems">—</dd></div>
         <div><dt data-i18n="timelineFiltersLabel">Timeline filters</dt><dd data-counter="timelineFilters">—</dd></div>
+        <div><dt data-i18n="mutedCounterLabel">Word &amp; account filters</dt><dd data-counter="filters">—</dd></div>
       </dl>
     </details>
 
