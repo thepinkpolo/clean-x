@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>Sanallaştırılmış yanıtlar</title>
+<style>
+  #virtual-replies { position: relative; padding: 0; }
+  #virtual-replies > li { position: absolute; top: 0; left: 0; width: 100%; list-style: none; }
+  #virtual-replies article { height: 80px; }
+  #virtual-ad article { height: 460px; }
+</style>
+<main>
+  <div id="urt:conversation:400:none:default">
+    <ul id="virtual-replies">
+      <li id="virtual-before" data-index="0">
+        <div role="link" data-href="/fixture/status/401"><article>Önceki yanıt</article></div>
+      </li>
+      <li id="virtual-ad" data-index="1">
+        <div><div role="link" data-href="/fixture/status/402">
+          <article><span data-ad-disclosure>Reklam</span></article>
+        </div></div>
+      </li>
+      <li id="virtual-after" data-index="2">
+        <div role="link" data-href="/fixture/status/403"><article>Sonraki yanıt</article></div>
+      </li>
+    </ul>
+  </div>
+</main>
+<script>
+  const list = document.getElementById('virtual-replies');
+  const measuredHeights = new Map();
+
+  function layoutRows() {
+    let top = 0;
+    for (const row of list.children) {
+      row.style.transform = `translateY(${top}px)`;
+      top += measuredHeights.get(row);
+    }
+    list.style.height = `${top}px`;
+  }
+
+  // Simulate a virtualizer that keeps the cached size of display:none rows.
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      if (target.offsetHeight > 0) measuredHeights.set(target, target.offsetHeight);
+    }
+    layoutRows();
+  });
+  for (const row of list.children) {
+    measuredHeights.set(row, row.offsetHeight);
+    observer.observe(row);
+  }
+  layoutRows();
+</script>
+</html>

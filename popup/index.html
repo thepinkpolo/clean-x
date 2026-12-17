@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clean X</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <main>
+    <header class="heading">
+      <img src="../icons/icon-48.png" width="40" height="40" alt="">
+      <h1>Clean X</h1>
+    </header>
+
+    <dl class="stats">
+      <div class="total">
+        <dt data-i18n="totalLabel">Total items hidden</dt>
+        <dd id="total">—</dd>
+      </div>
+    </dl>
+
+    <dl class="breakdown" aria-label="All-time counts by type" data-i18n-label="breakdownLabel">
+      <div><dt data-i18n="adsLabel">Ads</dt><dd data-counter="ads">—</dd></div>
+      <div><dt data-i18n="grokLabel">Grok buttons</dt><dd data-counter="grokButtons">—</dd></div>
+      <div><dt data-i18n="profileCardsLabel">Profile cards</dt><dd data-counter="profileCards">—</dd></div>
+      <div><dt data-i18n="tooltipsLabel">Tooltips</dt><dd data-counter="tooltips">—</dd></div>
+      <div><dt data-i18n="pipLabel">Picture-in-picture buttons</dt><dd data-counter="pipButtons">—</dd></div>
+      <div><dt data-i18n="captionsLabel">Caption buttons</dt><dd data-counter="captionButtons">—</dd></div>
+      <div><dt data-i18n="videoSettingsLabel">Video settings buttons</dt><dd data-counter="videoSettingsButtons">—</dd></div>
+      <div><dt data-i18n="imageEditLabel">Image edit buttons</dt><dd data-counter="imageEditButtons">—</dd></div>
+    </dl>
+
+    <p class="error" id="error" role="alert" hidden data-i18n="errorMessage">Statistics could not be loaded.</p>
+  </main>
+</body>
+</html>

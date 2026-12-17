@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Clean X",
+  "description": "__MSG_extensionDescription__",
+  "version": "1.5.2",
+  "minimum_chrome_version": "111",
+  "default_locale": "en",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "background/worker.js",
+    "type": "module"
+  },
+  "content_scripts": [{
+    "matches": ["https://x.com/*", "https://twitter.com/*"],
+    "world": "ISOLATED",
+    "run_at": "document_idle",
+    "js": ["content/ad-rules.js", "content/ui-rules.js", "content/native-tooltips.js", "content/timeline.js"],
+    "css": ["content/hide.css"]
+  }],
+  "action": {
+    "default_title": "Clean X",
+    "default_popup": "popup/index.html",
+    "default_icon": {"16": "icons/icon-16.png", "32": "icons/icon-32.png"}
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  }
+}

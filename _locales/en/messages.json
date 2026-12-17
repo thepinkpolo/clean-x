@@ -1,0 +1,14 @@
+{
+  "extensionDescription": {"message": "Clean X hides ads, hover overlays and selected post, image and video controls on X."},
+  "totalLabel": {"message": "Total items hidden"},
+  "breakdownLabel": {"message": "All-time counts by type"},
+  "adsLabel": {"message": "Ads"},
+  "grokLabel": {"message": "Grok buttons"},
+  "profileCardsLabel": {"message": "Profile cards"},
+  "tooltipsLabel": {"message": "Tooltips"},
+  "pipLabel": {"message": "Picture-in-picture buttons"},
+  "captionsLabel": {"message": "Caption buttons"},
+  "videoSettingsLabel": {"message": "Video settings buttons"},
+  "imageEditLabel": {"message": "Image edit buttons"},
+  "errorMessage": {"message": "Statistics could not be loaded."}
+}

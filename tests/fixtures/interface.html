@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>X interface fixture</title>
+<nav>
+  <a id="nav-grok" href="/i/grok">Grok</a>
+  <button id="site-settings" aria-label="Ayarlar">Site settings</button>
+</nav>
+<main>
+  <article>
+    <header>
+      <a id="author" href="/fixture" title="Profil bilgisi">Fixture</a>
+      <div class="@container/post-actions">
+        <button id="post-grok" aria-label="Bu gönderiyi açıkla">?</button>
+        <button id="more" aria-label="Daha fazla">…</button>
+      </div>
+    </header>
+    <div data-testid="videoPlayer">
+      <video></video>
+      <button id="play" aria-label="Oynat">Play</button>
+      <button id="captions" aria-label="Altyazıları göster">CC</button>
+      <button id="video-settings" aria-label="Ayarlar">Settings</button>
+      <button id="pip" aria-label="Resim İçinde Resim">PiP</button>
+      <button id="fullscreen" aria-label="Tam ekran">Fullscreen</button>
+    </div>
+    <div role="group">
+      <button id="like" aria-label="Beğen" title="Beğen" data-engagement-action="like" data-base-ui-tooltip-trigger>Beğen</button>
+      <button id="repost" data-engagement-action="retweet">Yeniden Paylaş</button>
+    </div>
+  </article>
+  <article>
+    <div class="@container/post-actions">
+      <button id="icon-grok" aria-label="Explain"><svg><use href="#icon-logo-grok"></use></svg></button>
+    </div>
+    <button id="media-edit" aria-label="Görseli düzenle"><svg><use href="#icon-logo-grok"></use></svg></button>
+    <div data-testid="tweetPhoto">
+      <a id="photo-link" href="/fixture/status/123/photo/1"><img alt="Test görseli" width="32" height="32"></a>
+      <button id="photo-edit" aria-label="Görseli düzenle" title="Görseli düzenle">Edit</button>
+    </div>
+    <div>
+      <a id="modern-photo-link" href="/fixture/status/456/photo/1"><img alt="Modern test görseli" width="32" height="32"></a>
+      <a id="image-edit-redirect" href="/i/grok-redirect?fixture">Edit</a>
+    </div>
+    <div id="late-photo"><button id="title-photo-edit" title="Edit image">Edit</button></div>
+    <div dir="auto"><a id="post-imagine-link" href="https://grok.com/imagine">A link in the post</a></div>
+    <button id="post-settings" aria-label="Settings">Post settings</button>
+    <div id="modern-player">
+      <div id="media-slot"></div>
+      <div>
+        <button id="modern-captions" aria-label="Hide captions">CC</button>
+        <button id="modern-settings" aria-label="Settings">Settings</button>
+        <button id="modern-fullscreen" aria-label="Enter full screen">Fullscreen</button>
+      </div>
+    </div>
+  </article>
+</main>
+<div id="layers"></div>
+<template id="overlays">
+  <div data-base-ui-portal>
+    <div id="profile-card" role="presentation" data-side="bottom">
+      <div>
+        <a href="/fixture"><img alt="@fixture" width="32" height="32"></a>
+        <button>Takip et</button>
+        <button>Profil Özeti</button>
+      </div>
+    </div>
+    <div id="repost-tooltip" role="presentation" data-side="bottom">
+      <div>Yeniden Paylaş</div>
+    </div>
+    <div id="timestamp-tooltip" data-side="top" data-align="center">
+      <div>5:16 · 25 Kas 2026</div>
+    </div>
+    <div role="presentation" data-side="bottom">
+      <div id="like-tooltip" data-slot="xds-tooltip-popup" role="tooltip">Beğen</div>
+    </div>
+    <div id="dormant-tooltip" role="tooltip" hidden>Yanıtla</div>
+    <div id="unrelated-menu" role="presentation" data-side="bottom">
+      <div role="menu"><button role="menuitem">Paylaş</button></div>
+    </div>
+    <div id="unrelated-status" role="presentation" data-side="bottom">
+      <div role="status">Gönderi kaydedildi</div>
+    </div>
+  </div>
+  <div id="legacy-profile" data-testid="HoverCard">Legacy user preview</div>
+</template>
+</html>

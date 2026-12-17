@@ -1,0 +1,9 @@
+{
+  "name": "clean-x",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/counters.test.mjs tests/security.test.mjs tests/browser.test.mjs",
+    "test:unit": "node --test tests/counters.test.mjs tests/security.test.mjs",
+    "test:browser": "node --test tests/browser.test.mjs"
+  }
+}

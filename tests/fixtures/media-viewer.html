@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>Medya Görüntüleyici</title>
+<main><a href="/fixture/status/200/photo/1">Görseli aç</a></main>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Medya Görüntüleyici">
+  <button>Kapat</button>
+  <img id="open-photo" alt="Görüntülenen fotoğraf" width="100" height="60">
+  <aside>
+    <section aria-label="Zaman Akışı">
+      <div id="urt:conversation:200:none:default">
+        <ul>
+          <li id="viewer-post">
+            <article>
+              <a href="/fixture/status/200"><time>25 Kas</time></a>
+              <span data-ad-disclosure>Reklam</span>
+              <div id="reply-box" contenteditable="true">Yanıtını gönder</div>
+            </article>
+          </li>
+          <li id="viewer-organic">
+            <div role="link" data-href="/fixture/status/202">
+              <article>
+                <div dir="auto">Normal yanıt</div>
+                <div dir="auto"><a href="https://sponsor.example/?twclid=fixture">sponsor.example adresinden reklam</a></div>
+              </article>
+            </div>
+          </li>
+          <li id="viewer-ad">
+            <article>
+              <div dir="auto">Kampanyalı video</div>
+              <div>
+                <div role="group">
+                  <img alt="Video küçük resmi">
+                  <button aria-label="Oynat">Oynat</button>
+                </div>
+              </div>
+              <div>
+                <a href="https://store.sponsor.example/app?twclid=fixture" target="_blank">
+                  <span>sponsor.example adresinden reklam</span>
+                </a>
+              </div>
+              <div role="group">
+                <div data-engagement-action="reply"><button>Yanıtla</button></div>
+                <a href="/advertiser/status/201/analytics">Görüntülenme sayısı</a>
+              </div>
+            </article>
+          </li>
+          <li id="viewer-wrong-host">
+            <div role="link" data-href="/fixture/status/203">
+              <article>
+                <div><img alt="Video küçük resmi"><button aria-label="Oynat">Oynat</button></div>
+                <div><a href="https://not-sponsor.example/app?twclid=fixture">sponsor.example adresinden reklam</a></div>
+                <div role="group"><button data-engagement-action="reply">Yanıtla</button></div>
+              </article>
+            </div>
+          </li>
+        </ul>
+      </div>
+      <div id="urt:conversation:999">
+        <ul>
+          <li id="viewer-other-thread">
+            <article>
+              <a href="/fixture/status/999"><time>25 Kas</time></a>
+              <span data-ad-disclosure>Reklam</span>
+            </article>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </aside>
+</div>
+</html>

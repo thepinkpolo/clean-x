@@ -1,0 +1,20 @@
+[data-xadblock-hidden="1"]:not(li[data-index]),
+li[data-index][data-xadblock-hidden="1"] article,
+[data-xadblock-ui="1"] {
+  display: none !important;
+}
+
+/* Leave a measurable box so the virtual list can recalculate its offsets. */
+li[data-index][data-xadblock-hidden="1"],
+li[data-index][data-xadblock-hidden="1"] > :not(article) {
+  box-sizing: border-box !important;
+  height: 1px !important;
+  min-height: 1px !important;
+  max-height: 1px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

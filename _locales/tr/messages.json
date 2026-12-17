@@ -1,0 +1,14 @@
+{
+  "extensionDescription": {"message": "Clean X, X’te reklamları, fareyle açılan katmanları ve seçili gönderi, görsel ve video düğmelerini gizler."},
+  "totalLabel": {"message": "Toplam gizlenen öğe"},
+  "breakdownLabel": {"message": "Türe göre toplamlar"},
+  "adsLabel": {"message": "Reklamlar"},
+  "grokLabel": {"message": "Grok düğmeleri"},
+  "profileCardsLabel": {"message": "Profil kartları"},
+  "tooltipsLabel": {"message": "Araç ipuçları"},
+  "pipLabel": {"message": "Resim içinde resim düğmeleri"},
+  "captionsLabel": {"message": "Altyazı düğmeleri"},
+  "videoSettingsLabel": {"message": "Video ayar düğmeleri"},
+  "imageEditLabel": {"message": "Görsel düzenleme düğmeleri"},
+  "errorMessage": {"message": "İstatistikler yüklenemedi."}
+}

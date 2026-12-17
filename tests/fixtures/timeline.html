@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Synthetic X timeline</title>
+<main>
+  <section id="legacy">
+    <div id="turkish" data-testid="cellInnerDiv">
+      <article data-testid="tweet">
+        <a href="/fixture/status/101"><time>Now</time></a>
+        <div data-testid="tweetText">Example post</div>
+        <div data-ad-disclosure>adj.st&nbsp;adresinden reklam</div>
+      </article>
+    </div>
+    <div id="old" data-testid="cellInnerDiv">
+      <div data-testid="placementTracking">
+        <article data-testid="tweet">
+          <a href="/fixture/status/102"><time>Now</time></a>
+          <div data-testid="tweetText">Example post</div>
+          <div role="group"><button>Reply</button></div>
+          <div><svg aria-hidden="true"><path d="M20.75 2H3.25A2.25 2.25 0 0 0 1 4.25"/></svg><span>Promoted</span></div>
+        </article>
+      </div>
+    </div>
+    <div id="normal" data-testid="cellInnerDiv">
+      <div data-testid="placementTracking">
+        <article data-testid="tweet">
+          <a href="/fixture/status/103"><time>Now</time></a>
+          <div data-testid="User-Name"><a href="/fixture">Reklam</a></div>
+          <div data-testid="UserDescription">Promoted</div>
+          <div data-testid="tweetText" dir="auto">This post discusses ad campaigns and reklam.</div>
+          <a href="https://adj.st/">adj.st adresinden reklam</a>
+          <div data-testid="tweetPhoto">
+            <img width="90" height="30" alt="Reklam"
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='30'%3E%3Ctext x='2' y='20'%3EReklam%3C/text%3E%3C/svg%3E">
+          </div>
+          <div data-testid="videoPlayer"><svg aria-hidden="true"><path d="M21 5.61a10 10 0 0 0 0 1"/></svg><span>Promoted</span></div>
+        </article>
+      </div>
+    </div>
+    <div id="quote" data-testid="cellInnerDiv">
+      <article data-testid="tweet">
+        <div data-testid="tweetText">A quote</div>
+        <div data-testid="quoteTweet" role="link">
+          <article data-testid="tweet"><span data-ad-disclosure>Reklam</span></article>
+          <span data-ad-disclosure>Ad from quote.example</span>
+        </div>
+      </article>
+    </div>
+    <div id="ambiguous" data-testid="cellInnerDiv">
+      <div data-testid="placementTracking">
+        <article data-testid="tweet">
+          <div dir="auto">Ad</div>
+          <div><span>adj.st adresinden reklam</span></div>
+          <div data-ad-disclosure>Article about reklam</div>
+        </article>
+      </div>
+    </div>
+    <div id="shared" data-testid="cellInnerDiv">
+      <article id="shared-ad" data-testid="tweet">
+        <a href="/fixture/status/107"><time>Now</time></a>
+        <span data-ad-disclosure>Reklam</span>
+      </article>
+      <article id="shared-organic" data-testid="tweet"><div data-testid="tweetText">Keep this visible</div></article>
+    </div>
+    <div id="site-hidden" hidden data-testid="cellInnerDiv">
+      <article data-testid="tweet"><div data-ad-disclosure>Ad</div></article>
+    </div>
+    <div id="unsupported" data-testid="newFeedUnit">
+      <article data-testid="newPost"><div data-ad-disclosure>Ad</div></article>
+    </div>
+  </section>
+  <div id="urt-fixture">
+    <ul>
+      <li id="english">
+        <div role="link" data-href="/fixture/status/104" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/fixture/status/104"></a>
+          <article>
+            <div dir="auto">Example post</div>
+            <div data-ad-disclosure><a href="https://shop.example" target="_blank">Ad from <span>shop.example</span></a></div>
+          </article>
+        </div>
+      </li>
+      <li id="modern-header">
+        <div role="link" data-href="/fixture/status/105" data-navigation-stop>
+          <article>
+            <div>
+              <div class="group-has-[[data-ad-disclosure]]/post:hidden"><a href="/fixture">Ad</a></div>
+              <button data-slot="xds-menu-trigger" aria-haspopup="menu"><svg><use href="#icon-more-dots-hor"></use></svg></button>
+            </div>
+            <div dir="auto">Example post</div>
+          </article>
+        </div>
+      </li>
+      <li id="video-ad">
+        <div role="link" data-href="/fixture/status/106" data-navigation-stop>
+          <article>
+            <div dir="auto">Example post</div>
+            <div>
+              <div><video></video></div>
+              <a href="https://adj.st/?twclid=test" target="_blank"><div>adj.st adresinden reklam</div></a>
+            </div>
+          </article>
+        </div>
+      </li>
+      <li id="video-normal">
+        <div role="link" data-href="/fixture/status/108" data-navigation-stop>
+          <article>
+            <div dir="auto">Ad</div>
+            <div>
+              <div><video></video></div>
+              <a href="https://adj.st/" target="_blank"><div>adj.st adresinden reklam</div></a>
+            </div>
+            <div data-testid="card.wrapper">
+              <div><video></video></div>
+              <a href="https://adj.st/?twclid=test" target="_blank"><div>Ad from adj.st</div></a>
+            </div>
+          </article>
+        </div>
+      </li>
+      <li id="article-video-domain-ad">
+        <div role="article" data-href="/brandone/status/111" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/brandone/status/111"></a>
+          <article role="none">
+            <div dir="auto" lang="tr"><span>Örnek video reklamı</span></div>
+            <div>
+              <div><div><video></video></div></div>
+              <a href="https://play.brandone.example/?src=x&amp;twclid=fixture" target="_blank"><div>brandone.example adresinden reklam</div></a>
+            </div>
+            <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+          </article>
+        </div>
+      </li>
+      <li id="article-image-domain-ad">
+        <div role="article" data-href="/brandtwo/status/112" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/brandtwo/status/112"></a>
+          <article role="none">
+            <div dir="auto" lang="en"><span>Örnek görsel reklamı</span></div>
+            <div>
+              <a href="https://www.brandtwo.example/offer?twclid=fixture" target="_blank"><div><img alt="Kart görseli"></div></a>
+              <a href="https://www.brandtwo.example/offer?twclid=fixture" target="_blank"><div>brandtwo.example adresinden reklam</div></a>
+            </div>
+            <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+          </article>
+        </div>
+      </li>
+      <li id="article-video-cta-ad">
+        <div role="article" data-href="/brandthree/status/113" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/brandthree/status/113"></a>
+          <article role="none">
+            <div dir="auto" lang="tr"><span>Örnek CTA video reklamı</span></div>
+            <div>
+              <div><div><video></video></div></div>
+              <a href="https://shop.brandthree.example/deal?twclid=fixture" target="_blank">
+                <div>Alışverişe başla</div>
+                <svg data-icon="icon-chevron-right-md" viewBox="0 0 24 24"><path d="M17.41 12 10 19.41 8.59 18l6-6-6-6L10 4.59z"></path></svg>
+              </a>
+            </div>
+            <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+          </article>
+        </div>
+      </li>
+      <li id="article-image-cta-ad">
+        <div role="article" data-href="/brandfour/status/114" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/brandfour/status/114"></a>
+          <article role="none">
+            <div dir="auto" lang="tr"><span>Örnek CTA görsel reklamı</span></div>
+            <div>
+              <div><img alt="Kart görseli"></div>
+              <a href="https://brandfour.example/info?twclid=fixture" target="_blank">
+                <div>Daha fazla bilgi al</div>
+                <svg data-icon="icon-chevron-right-md" viewBox="0 0 24 24"><path d="M17.41 12 10 19.41 8.59 18l6-6-6-6L10 4.59z"></path></svg>
+              </a>
+            </div>
+            <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+          </article>
+        </div>
+      </li>
+      <li id="article-text-normal">
+        <div role="article" data-href="/organic/status/115" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/organic/status/115"></a>
+          <article role="none">
+            <a href="/organic/status/115"><time>2s</time></a>
+            <div data-testid="tweetText" dir="auto" lang="tr"><span>x.com adresinden reklam ve Reklam hakkında normal gönderi</span></div>
+            <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+          </article>
+        </div>
+      </li>
+      <li id="article-media-normal">
+        <div role="article" data-href="/organic/status/116" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/organic/status/116"></a>
+          <article role="none">
+            <a href="/organic/status/116"><time>5d</time></a>
+            <div dir="auto">Normal video ve görsel</div>
+            <div><video></video></div>
+            <a href="/organic/status/116/photo/1"><img alt="Gönderi görseli"></a>
+            <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+          </article>
+        </div>
+      </li>
+      <li id="article-link-preview">
+        <div role="article" data-href="/organic/status/117" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/organic/status/117"></a>
+          <article role="none">
+            <a href="/organic/status/117"><time>1s</time></a>
+            <div dir="auto">Bağlantı önizlemesi</div>
+            <div data-testid="card.wrapper">
+              <a href="https://news.example/story?twclid=card" target="_blank"><img alt="Önizleme"><div>Haber başlığı</div></a>
+            </div>
+            <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+          </article>
+        </div>
+      </li>
+      <li id="article-twclid-text">
+        <div role="article" data-href="/organic/status/118" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/organic/status/118"></a>
+          <article role="none">
+            <a href="/organic/status/118"><time>3s</time></a>
+            <div data-testid="tweetText" dir="auto"><a href="https://shop.example/item?twclid=pasted" target="_blank">https://shop.example/item?twclid=pasted</a></div>
+            <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+          </article>
+        </div>
+      </li>
+      <li id="article-mismatched-domain">
+        <div role="article" data-href="/organic/status/119" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/organic/status/119"></a>
+          <article role="none">
+            <a href="/organic/status/119"><time>4s</time></a>
+            <div>
+              <a href="https://not-shop.example/offer?twclid=fixture" target="_blank"><img alt="Kart görseli"></a>
+              <a href="https://not-shop.example/offer?twclid=fixture" target="_blank"><div>shop.example adresinden reklam</div></a>
+            </div>
+            <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+          </article>
+        </div>
+      </li>
+      <li id="article-quoted-ad">
+        <div role="article" data-href="/organic/status/120" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/organic/status/120"></a>
+          <article role="none">
+            <a href="/organic/status/120"><time>6s</time></a>
+            <div dir="auto">Alıntı içinde reklam benzeri içerik</div>
+            <div data-testid="quoteTweet" role="article">
+              <article>
+                <span data-ad-disclosure>Reklam</span>
+                <div><video></video></div>
+                <a href="https://quote.example/?twclid=fixture" target="_blank">
+                  <div>Daha fazla bilgi al</div>
+                  <svg data-icon="icon-chevron-right-md"><path d="M17.41 12 10 19.41 8.59 18l6-6-6-6L10 4.59z"></path></svg>
+                </a>
+                <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+              </article>
+            </div>
+            <div data-testid="card.wrapper">
+              <div><video></video></div>
+              <a href="https://card.example/?twclid=fixture" target="_blank">
+                <div>Alışverişe başla</div>
+                <svg data-icon="icon-chevron-right-md"><path d="M17.41 12 10 19.41 8.59 18l6-6-6-6L10 4.59z"></path></svg>
+              </a>
+            </div>
+            <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+          </article>
+        </div>
+      </li>
+      <li id="article-media-no-time">
+        <div role="article" data-href="/organic/status/121" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/organic/status/121"></a>
+          <article role="none">
+            <div dir="auto">Zaman damgasız normal görsel</div>
+            <a href="/organic/status/121/photo/1"><img alt="Gönderi görseli"></a>
+            <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+          </article>
+        </div>
+      </li>
+      <li id="article-author-time">
+        <div role="article" data-href="/organic/status/123" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/organic/status/123"></a>
+          <article role="none">
+            <div id="fixture-author"><a href="/organic">Organic</a><a href="/organic/status/123"><time>1s</time></a></div>
+            <div dir="auto">Saati yazar alanında olan normal gönderi</div>
+            <div><a href="https://news.example/story?twclid=pasted" target="_blank"><div>Haber başlığı</div></a></div>
+            <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+          </article>
+        </div>
+      </li>
+      <li id="article-no-media-ad">
+        <div role="article" data-href="/brandfive/status/122" data-navigation-stop>
+          <a aria-hidden="true" tabindex="-1" href="/brandfive/status/122"></a>
+          <article role="none">
+            <div dir="auto" lang="tr"><span>Medyasız reklam</span></div>
+            <div><a href="https://brandfive.example/go?twclid=fixture" target="_blank"><div>Hemen incele</div></a></div>
+            <div role="group"><div data-engagement-action="reply"><button type="button">Yanıtla</button></div></div>
+          </article>
+        </div>
+      </li>
+    </ul>
+  </div>
+</main>
+</html>
