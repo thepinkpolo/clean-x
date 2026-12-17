@@ -4,8 +4,10 @@ const message = key => chrome.i18n.getMessage(key);
 const locale = chrome.i18n.getUILanguage();
 const number = new Intl.NumberFormat(locale);
 const error = document.getElementById('error');
+const settingsError = document.getElementById('settings-error');
 const total = document.getElementById('total');
 const breakdown = document.querySelectorAll('[data-counter]');
+const featureInputs = document.querySelectorAll('[data-feature]');
 let reading = false;
 let refreshQueued = false;
 
@@ -27,6 +29,12 @@ function render(stats) {
   }
 }
 
+function syncFeatures() {
+  for (const input of featureInputs) {
+    input.checked = xSettings.isEnabled(input.dataset.feature);
+  }
+}
+
 async function refresh() {
   refreshQueued = true;
   if (reading) return;
@@ -45,7 +53,32 @@ async function refresh() {
   reading = false;
 }
 
+for (const input of featureInputs) {
+  input.addEventListener('change', async () => {
+    const feature = input.dataset.feature;
+    input.disabled = true;
+    try {
+      await xSettings.setFeature(feature, input.checked);
+      settingsError.hidden = true;
+    } catch {
+      syncFeatures();
+      settingsError.hidden = false;
+    } finally {
+      input.disabled = false;
+    }
+  });
+}
+
 chrome.storage.local.onChanged.addListener(changes => {
   if (changes.stats) refresh();
 });
-refresh();
+
+async function init() {
+  await xSettings.load();
+  xSettings.init();
+  syncFeatures();
+  xSettings.subscribe(syncFeatures);
+  refresh();
+}
+
+init();

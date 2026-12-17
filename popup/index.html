@@ -22,6 +22,16 @@
       </div>
     </dl>
 
+    <section class="filters" aria-label="Filters" data-i18n-label="filtersLabel">
+      <h2 data-i18n="filtersLabel">Filters</h2>
+      <label class="toggle"><span data-i18n="featureAdsLabel">Ads</span><input type="checkbox" data-feature="ads"></label>
+      <label class="toggle"><span data-i18n="featureGrokLabel">Grok buttons</span><input type="checkbox" data-feature="grok"></label>
+      <label class="toggle"><span data-i18n="featureProfileCardsLabel">Profile cards</span><input type="checkbox" data-feature="profileCards"></label>
+      <label class="toggle"><span data-i18n="featureTooltipsLabel">Tooltips</span><input type="checkbox" data-feature="tooltips"></label>
+      <label class="toggle"><span data-i18n="featureMediaControlsLabel">Media controls</span><input type="checkbox" data-feature="mediaControls"></label>
+      <p class="error" id="settings-error" role="alert" hidden data-i18n="settingsErrorMessage">Settings could not be saved.</p>
+    </section>
+
     <dl class="breakdown" aria-label="All-time counts by type" data-i18n-label="breakdownLabel">
       <div><dt data-i18n="adsLabel">Ads</dt><dd data-counter="ads">—</dd></div>
       <div><dt data-i18n="grokLabel">Grok buttons</dt><dd data-counter="grokButtons">—</dd></div>

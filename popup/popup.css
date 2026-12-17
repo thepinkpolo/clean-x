@@ -54,6 +54,46 @@ h1 {
 
 .total dd.compact { font-size: 34px; }
 
+.filters {
+  margin: 16px 0 0;
+  padding: 10px 0 6px;
+  border-top: 1px solid var(--rule);
+}
+
+.filters h2 {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #8ee0b0;
+  cursor: pointer;
+}
+
+.toggle input:focus-visible {
+  outline: 2px solid #8ee0b0;
+  outline-offset: 2px;
+}
+
+.toggle input:disabled { cursor: wait; }
+
 .breakdown > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, auto);

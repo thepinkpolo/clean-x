@@ -222,7 +222,8 @@ test('unpacked Chromium extension hides, restores, counts, localizes and persist
     assert.equal(messages[1], messages[2]);
     assert.equal(messages[1], messages[0].startsWith('tr') ? 'Toplam gizlenen öğe' : 'Total items hidden');
 
-    assert.equal(await popup.locator('button, input, dialog').count(), 0);
+    assert.equal(await popup.locator('button, dialog').count(), 0);
+    assert.equal(await popup.locator('input[data-feature]').count(), 5);
     const retiredReplies = await popup.evaluate(async () => {
       const send = request => chrome.runtime.sendMessage(request).catch(() => undefined);
       return [
@@ -523,5 +524,83 @@ test('media viewer sidebar ads are hidden without conversation lists and restore
     await expectHidden(page, sidebarVisible, false);
     for (const id of sidebarVisible) assert.equal(await page.locator(`#${id}`).isVisible(), true);
     assert.equal(await page.locator(`[${hiddenAttribute}]`).count(), 1);
+  });
+});
+
+test('popup category toggles restore and re-hide features without recounting', { timeout: 30000 }, async () => {
+  await withExtensionContext(async context => {
+    const { popup } = await openPopup(context);
+    const timeline = await openTimeline(context, 'x.com');
+    await waitForHide(timeline, '#turkish', true);
+    await waitForText(popup, '#total', 12);
+    const adsToggle = popup.locator('[data-feature="ads"]');
+    assert.equal(await adsToggle.isChecked(), true);
+
+    await adsToggle.uncheck();
+    await expectHidden(timeline, ['turkish', 'article-video-domain-ad'], false);
+    await expectHidden(timeline, ['normal', 'article-text-normal'], false);
+    await adsToggle.check();
+    await expectHidden(timeline, ['turkish', 'article-video-domain-ad'], true);
+    await expectHidden(timeline, ['normal', 'article-text-normal'], false);
+    assert.deepEqual(await readStats(popup), ['12']);
+
+    const ui = await openFixture(context, '/fixture/ui');
+    const uiHidden = 'data-xadblock-ui';
+    const waitForUi = (selector, hidden) => ui.waitForFunction(({ selector, hidden, uiHidden }) => {
+      const node = document.querySelector(selector);
+      return node && node.hasAttribute(uiHidden) === hidden && (getComputedStyle(node).display === 'none') === hidden;
+    }, { selector, hidden, uiHidden }, { timeout: 5000 });
+    for (const id of ['post-grok', 'icon-grok', 'pip', 'captions', 'video-settings', 'photo-edit', 'image-edit-redirect']) {
+      await waitForUi(`#${id}`, true);
+    }
+    await waitForText(popup, '#total', 22);
+
+    const grokToggle = popup.locator('[data-feature="grok"]');
+    const mediaToggle = popup.locator('[data-feature="mediaControls"]');
+    await grokToggle.uncheck();
+    await waitForUi('#post-grok', false);
+    await waitForUi('#icon-grok', false);
+    await waitForUi('#pip', true);
+    await mediaToggle.uncheck();
+    await waitForUi('#pip', false);
+    await waitForUi('#photo-edit', false);
+    await waitForUi('#captions', false);
+    await grokToggle.check();
+    await mediaToggle.check();
+    await waitForUi('#post-grok', true);
+    await waitForUi('#pip', true);
+    assert.equal(await popup.locator('[data-counter="grokButtons"]').textContent(), '2');
+    assert.equal(await popup.locator('[data-counter="pipButtons"]').textContent(), '1');
+    assert.equal(await popup.locator('[data-counter="captionButtons"]').textContent(), '1');
+    assert.equal(await popup.locator('[data-counter="videoSettingsButtons"]').textContent(), '1');
+
+    await ui.evaluate(() => {
+      document.getElementById('layers').append(document.getElementById('overlays').content.cloneNode(true));
+    });
+    for (const id of ['profile-card', 'legacy-profile', 'repost-tooltip', 'like-tooltip', 'timestamp-tooltip']) {
+      await waitForUi(`#${id}`, true);
+    }
+    await waitForText(popup, '#total', 28);
+    const profileToggle = popup.locator('[data-feature="profileCards"]');
+    const tooltipToggle = popup.locator('[data-feature="tooltips"]');
+    const profileCount = await popup.locator('[data-counter="profileCards"]').textContent();
+    await profileToggle.uncheck();
+    await waitForUi('#profile-card', false);
+    await waitForUi('#repost-tooltip', true);
+    await tooltipToggle.uncheck();
+    await waitForUi('#repost-tooltip', false);
+    await profileToggle.check();
+    await tooltipToggle.check();
+    await waitForUi('#profile-card', true);
+    await waitForUi('#repost-tooltip', true);
+    assert.equal(await popup.locator('[data-counter="profileCards"]').textContent(), profileCount);
+
+    await grokToggle.uncheck();
+    await popup.reload();
+    await popup.waitForFunction(() => document.querySelector('[data-feature="grok"]')?.checked === false);
+    await ui.reload();
+    await waitForUi('#post-grok', false);
+    await waitForUi('#icon-grok', false);
+    await waitForUi('#pip', true);
   });
 });
