@@ -66,3 +66,16 @@ test('the total stays a safe integer', async () => {
   assert.equal((await update({ ads: 8 })).total, Number.MAX_SAFE_INTEGER);
   assert.equal((await update()).total, Number.MAX_SAFE_INTEGER);
 });
+
+test('reset clears all counters in queue order', async () => {
+  const storage = storageWith();
+  const update = createCounters({ storage });
+  await update({ ads: 3, tooltips: 2 });
+  const [beforeReset, resetResult] = await Promise.all([update({ ads: 1 }), update.reset()]);
+  assert.equal(beforeReset.total, 6);
+  assert.equal(resetResult.total, 0);
+  const stats = await update();
+  assert.equal(stats.total, 0);
+  assert.ok(Object.values(stats.totalsByType).every(count => count === 0));
+  assert.equal((await update({ ads: 2 })).total, 2);
+});

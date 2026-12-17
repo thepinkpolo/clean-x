@@ -43,6 +43,17 @@
       <div><dt data-i18n="imageEditLabel">Image edit buttons</dt><dd data-counter="imageEditButtons">—</dd></div>
     </dl>
 
+    <section class="data" aria-label="Settings and data" data-i18n-label="dataLabel">
+      <h2 data-i18n="dataLabel">Settings and data</h2>
+      <div class="data-actions">
+        <button type="button" id="reset-stats" data-i18n="resetStatsLabel">Reset counters</button>
+        <button type="button" id="export-settings" data-i18n="exportSettingsLabel">Export settings</button>
+        <button type="button" id="import-settings" data-i18n="importSettingsLabel">Import settings</button>
+      </div>
+      <textarea id="settings-json" rows="3" spellcheck="false" aria-label="Settings JSON" data-i18n-label="settingsJsonLabel"></textarea>
+      <p class="status" id="settings-status" role="status" hidden></p>
+    </section>
+
     <p class="error" id="error" role="alert" hidden data-i18n="errorMessage">Statistics could not be loaded.</p>
   </main>
 </body>

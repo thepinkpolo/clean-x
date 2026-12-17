@@ -222,16 +222,13 @@ test('unpacked Chromium extension hides, restores, counts, localizes and persist
     assert.equal(messages[1], messages[2]);
     assert.equal(messages[1], messages[0].startsWith('tr') ? 'Toplam gizlenen öğe' : 'Total items hidden');
 
-    assert.equal(await popup.locator('button, dialog').count(), 0);
+    assert.equal(await popup.locator('button').count(), 3);
     assert.equal(await popup.locator('input[data-feature]').count(), 5);
-    const retiredReplies = await popup.evaluate(async () => {
+    const retiredReply = await popup.evaluate(async () => {
       const send = request => chrome.runtime.sendMessage(request).catch(() => undefined);
-      return [
-        Boolean((await send({ type: 'resetStats' }))?.ok),
-        Boolean((await send({ type: 'setEnabled', enabled: false }))?.ok)
-      ];
+      return Boolean((await send({ type: 'setEnabled', enabled: false }))?.ok);
     });
-    assert.deepEqual(retiredReplies, [false, false]);
+    assert.equal(retiredReply, false);
     assert.deepEqual(await readStats(popup), ['30']);
     await waitForText(popup, '[data-counter="ads"]', 30);
     assert.equal(await popup.locator('.breakdown dd').count(), 8);
@@ -602,5 +599,46 @@ test('popup category toggles restore and re-hide features without recounting', {
     await waitForUi('#post-grok', false);
     await waitForUi('#icon-grok', false);
     await waitForUi('#pip', true);
+  });
+});
+
+test('popup resets counters and exports or imports settings safely', { timeout: 30000 }, async () => {
+  await withExtensionContext(async context => {
+    const { worker, popup } = await openPopup(context);
+    const timeline = await openTimeline(context, 'x.com');
+    await waitForHide(timeline, '#turkish', true);
+    await waitForText(popup, '#total', 12);
+
+    const adsToggle = popup.locator('[data-feature="ads"]');
+    await adsToggle.uncheck();
+    await waitForHide(timeline, '#turkish', false);
+    await popup.locator('#export-settings').click();
+    const exported = await popup.locator('#settings-json').inputValue();
+    assert.equal(JSON.parse(exported).features.ads, false);
+    assert.equal(await popup.locator('#settings-status').isVisible(), true);
+
+    await popup.locator('#settings-json').fill(JSON.stringify({ version: 1, features: { ads: true } }));
+    await popup.locator('#import-settings').click();
+    await popup.waitForFunction(() => document.querySelector('[data-feature="ads"]')?.checked === true);
+    await waitForHide(timeline, '#turkish', true);
+    assert.match(await popup.locator('#settings-status').textContent(), /Settings imported|Ayarlar içe aktarıldı/);
+
+    await popup.locator('#settings-json').fill('{bad json');
+    await popup.locator('#import-settings').click();
+    await popup.waitForFunction(() => document.querySelector('#settings-status')?.classList.contains('error'));
+    assert.equal(await adsToggle.isChecked(), true);
+    await waitForHide(timeline, '#turkish', true);
+
+    await popup.locator('#reset-stats').click();
+    assert.match(await popup.locator('#reset-stats').textContent(), /Click again|tekrar tıkla/i);
+    assert.deepEqual(await readStats(popup), ['12']);
+    await popup.locator('#reset-stats').click();
+    await waitForText(popup, '#total', '0');
+    assert.deepEqual(await popup.locator('.breakdown dd').allTextContents(), Array(8).fill('0'));
+    assert.equal(await adsToggle.isChecked(), true);
+    const { stats } = await worker.evaluate(() => chrome.storage.local.get('stats'));
+    assert.equal(stats.totalsByType.ads, 0);
+    const { settings } = await worker.evaluate(() => chrome.storage.local.get('settings'));
+    assert.equal(settings.features.ads, true);
   });
 });

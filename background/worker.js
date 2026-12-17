@@ -16,11 +16,16 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (!entries.length || entries.some(([key, amount]) =>
       !hideTypes.includes(key) || !Number.isSafeInteger(amount) || amount < 1
     )) return;
-  } else if (!popup || type !== 'getStats') {
+  } else if (!popup || (type !== 'getStats' && type !== 'resetStats')) {
     return;
   }
 
-  updateStats(type === 'recordHides' ? counts : undefined).then(
+  const operation = type === 'recordHides'
+    ? updateStats(counts)
+    : type === 'resetStats'
+      ? updateStats.reset()
+      : updateStats();
+  operation.then(
     stats => respond({ ok: true, stats }),
     () => respond({ ok: false })
   );

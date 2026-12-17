@@ -5,11 +5,17 @@ const locale = chrome.i18n.getUILanguage();
 const number = new Intl.NumberFormat(locale);
 const error = document.getElementById('error');
 const settingsError = document.getElementById('settings-error');
+const settingsStatus = document.getElementById('settings-status');
+const settingsJson = document.getElementById('settings-json');
+const resetButton = document.getElementById('reset-stats');
+const exportButton = document.getElementById('export-settings');
+const importButton = document.getElementById('import-settings');
 const total = document.getElementById('total');
 const breakdown = document.querySelectorAll('[data-counter]');
 const featureInputs = document.querySelectorAll('[data-feature]');
 let reading = false;
 let refreshQueued = false;
+let resetPending = false;
 
 document.documentElement.lang = locale;
 for (const element of document.querySelectorAll('[data-i18n]')) {
@@ -17,6 +23,20 @@ for (const element of document.querySelectorAll('[data-i18n]')) {
 }
 for (const element of document.querySelectorAll('[data-i18n-label]')) {
   element.setAttribute('aria-label', message(element.dataset.i18nLabel));
+}
+
+const resetLabel = message('resetStatsLabel');
+const resetConfirmLabel = message('resetConfirmLabel');
+
+function showStatus(text, isError = false) {
+  settingsStatus.textContent = text;
+  settingsStatus.hidden = !text;
+  settingsStatus.classList.toggle('error', isError);
+}
+
+function clearResetConfirm() {
+  resetPending = false;
+  resetButton.textContent = resetLabel;
 }
 
 function render(stats) {
@@ -68,6 +88,52 @@ for (const input of featureInputs) {
     }
   });
 }
+
+resetButton.addEventListener('click', async () => {
+  if (!resetPending) {
+    resetPending = true;
+    resetButton.textContent = resetConfirmLabel;
+    showStatus('');
+    return;
+  }
+  resetButton.disabled = true;
+  try {
+    const result = await chrome.runtime.sendMessage({ type: 'resetStats' });
+    if (!result?.ok) throw new Error('Reset failed');
+    render(result.stats);
+    clearResetConfirm();
+    showStatus(message('resetDoneMessage'));
+  } catch {
+    clearResetConfirm();
+    showStatus(message('settingsErrorMessage'), true);
+  } finally {
+    resetButton.disabled = false;
+  }
+});
+
+exportButton.addEventListener('click', () => {
+  clearResetConfirm();
+  const text = xSettings.exportSettings();
+  settingsJson.value = text;
+  settingsJson.focus();
+  settingsJson.select();
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(() => {});
+  showStatus(message('settingsExportedMessage'));
+});
+
+importButton.addEventListener('click', async () => {
+  clearResetConfirm();
+  importButton.disabled = true;
+  try {
+    await xSettings.importSettings(settingsJson.value);
+    syncFeatures();
+    showStatus(message('settingsImportedMessage'));
+  } catch {
+    showStatus(message('settingsInvalidMessage'), true);
+  } finally {
+    importButton.disabled = false;
+  }
+});
 
 chrome.storage.local.onChanged.addListener(changes => {
   if (changes.stats) refresh();

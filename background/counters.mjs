@@ -9,6 +9,8 @@ const counterFormat = 1;
 export function createCounters({ storage }) {
   let queue = Promise.resolve();
 
+  const emptyTotals = () => Object.fromEntries(hideTypes.map(key => [key, 0]));
+
   async function apply(counts) {
     const { stats: previous } = await storage.local.get('stats');
     // The format change resets the old counters once. The format marker and
@@ -25,9 +27,21 @@ export function createCounters({ storage }) {
     return { total, totalsByType };
   }
 
-  return (counts = {}) => {
+  async function reset() {
+    const totalsByType = emptyTotals();
+    await storage.local.set({ stats: { format: counterFormat, totalsByType } });
+    return { total: 0, totalsByType };
+  }
+
+  const update = (counts = {}) => {
     const result = queue.then(() => apply(counts));
     queue = result.catch(() => {});
     return result;
   };
+  update.reset = () => {
+    const result = queue.then(() => reset());
+    queue = result.catch(() => {});
+    return result;
+  };
+  return update;
 }
