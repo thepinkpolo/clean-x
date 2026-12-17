@@ -150,6 +150,22 @@ h1 {
 
 .toggle input:disabled { cursor: wait; }
 
+.sidebar-settings { margin-top: 4px; }
+
+.sidebar-settings summary {
+  padding: 5px 0;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.sidebar-settings summary:focus-visible {
+  outline: 2px solid #8ee0b0;
+  outline-offset: 2px;
+}
+
+.sidebar-list { padding-left: 10px; }
+
 .breakdown > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, auto);

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>Clean X sidebar fixture</title>
+<aside>
+  <a id="x-logo" aria-label="X" href="/home"><svg data-icon="icon-x"><use href="#icon-x"></use></svg></a>
+  <div data-rail-overflow>
+    <nav aria-label="Birincil">
+      <a id="nav-home" class="group/sidebar-item" aria-label="Anasayfa (Okunmamış yeni gönderiler)" href="/home" data-status="active">
+        <span aria-hidden="true"><svg data-icon="icon-home"><use href="#icon-home"></use></svg></span>
+        <span aria-hidden="true"><span data-label="Anasayfa">Anasayfa</span></span>
+      </a>
+      <a id="nav-explore" class="group/sidebar-item" aria-label="Ara ve keşfet" href="/explore">
+        <span aria-hidden="true"><svg data-icon="icon-search"><use href="#icon-search"></use></svg></span>
+        <span aria-hidden="true"><span data-label="Keşfet">Keşfet</span></span>
+      </a>
+      <a id="nav-notifications" class="group/sidebar-item" aria-label="Bildirimler" href="/notifications">
+        <span aria-hidden="true"><svg data-icon="icon-bell"><use href="#icon-bell"></use></svg></span>
+        <span aria-hidden="true"><span data-label="Bildirimler">Bildirimler</span></span>
+      </a>
+      <a id="nav-follow" class="group/sidebar-item" aria-label="Takip et" href="/i/connect_people">
+        <span aria-hidden="true"><svg data-icon="icon-person-follow"><use href="#icon-person-follow"></use></svg></span>
+        <span aria-hidden="true"><span data-label="Takip et">Takip et</span></span>
+      </a>
+      <a id="nav-chat" class="group/sidebar-item" aria-label="Sohbet" href="/i/chat">
+        <span aria-hidden="true"><svg data-icon="icon-chat"><use href="#icon-chat"></use></svg></span>
+        <span aria-hidden="true"><span data-label="Sohbet">Sohbet</span></span>
+      </a>
+      <a id="nav-calls" class="group/sidebar-item" aria-label="Aramalar" href="/i/calls">
+        <span aria-hidden="true"><svg data-icon="icon-phone"><use href="#icon-phone"></use></svg></span>
+        <span aria-hidden="true"><span data-label="Aramalar">Aramalar</span></span>
+      </a>
+      <a id="nav-grok" class="group/sidebar-item" aria-label="Grok" href="/i/grok">
+        <span aria-hidden="true"><svg data-icon="icon-logo-grok"><use href="#icon-logo-grok"></use></svg></span>
+        <span aria-hidden="true"><span data-label="Grok">Grok</span></span>
+      </a>
+      <a id="nav-history" class="group/sidebar-item" aria-label="Geçmiş" href="/i/history">
+        <span aria-hidden="true"><svg data-icon="icon-bookmark"><use href="#icon-bookmark"></use></svg></span>
+        <span aria-hidden="true"><span data-label="Geçmiş">Geçmiş</span></span>
+      </a>
+      <a id="nav-creator-studio" class="group/sidebar-item" aria-label="İçerik Üreticisi Stüdyosu" href="/i/jf/creators/studio">
+        <span aria-hidden="true"><svg data-icon="icon-rocket"><use href="#icon-rocket"></use></svg></span>
+        <span aria-hidden="true"><span data-label="İçerik Üreticisi Stüdyosu">İçerik Üreticisi Stüdyosu</span></span>
+      </a>
+      <a id="nav-articles" class="group/sidebar-item" aria-label="Makaleler" href="/compose/articles">
+        <span aria-hidden="true"><svg data-icon="icon-articles"><use href="#icon-articles"></use></svg></span>
+        <span aria-hidden="true"><span data-label="Makaleler">Makaleler</span></span>
+      </a>
+      <a id="nav-premium" class="group/sidebar-item" aria-label="Premium" data-testid="premium-signup-tab" href="/i/premium_sign_up">
+        <span aria-hidden="true"><svg data-icon="icon-verified-premium"><use href="#icon-verified-premium"></use></svg></span>
+        <span aria-hidden="true"><span data-label="Premium">Premium</span></span>
+      </a>
+      <a id="nav-profile" class="group/sidebar-item" aria-label="Profil" href="/dynamic_user_42">
+        <span aria-hidden="true"><svg data-icon="icon-person"><use href="#icon-person"></use></svg></span>
+        <span aria-hidden="true"><span data-label="Profil">Profil</span></span>
+      </a>
+      <button id="nav-more" class="group/sidebar-item" aria-label="Diğer menü öğeleri" aria-haspopup="menu" type="button" data-slot="xds-menu-trigger">
+        <span aria-hidden="true"><svg data-icon="icon-more-dots-hor-circle"><use href="#icon-more-dots-hor-circle"></use></svg></span>
+        <span aria-hidden="true"><span data-label="Daha fazla">Daha fazla</span></span>
+      </button>
+    </nav>
+    <div>
+      <a id="sidebar-compose-post" aria-label="Gönderi" href="/compose/post">
+        <span aria-hidden="true"><svg data-icon="icon-edit-plus"><use href="#icon-edit-plus"></use></svg></span>
+        <span aria-hidden="true">Gönderi</span>
+      </a>
+    </div>
+  </div>
+  <div>
+    <button id="account-menu" aria-label="Hesap menüsü" type="button" data-slot="xds-menu-trigger">
+      <span>Eren @dynamic_user_42</span>
+    </button>
+  </div>
+</aside>
+<main>
+  <article>
+    <a id="feed-home-link" href="/home">Ana sayfa bağlantısı</a>
+    <a id="feed-explore-link" href="/explore">Keşfet bağlantısı</a>
+    <a id="feed-profile-link" href="/dynamic_user_42">Profil bağlantısı</a>
+    <div id="normal-post" dir="auto">Normal gönderi metni</div>
+  </article>
+</main>
+</html>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createCounters } from '../background/counters.mjs';
+import { createCounters, hideTypes } from '../background/counters.mjs';
 
 function storageWith(stats) {
   const data = { stats };
@@ -42,7 +42,7 @@ test('a legacy total-only record resets to zero without adding an unknown catego
   const storage = storageWith({ total: 64 });
   const stats = await createCounters({ storage })();
   assert.equal(stats.total, 0);
-  assert.equal(Object.keys(stats.totalsByType).length, 8);
+  assert.equal(Object.keys(stats.totalsByType).length, hideTypes.length);
   assert.ok(Object.values(stats.totalsByType).every(count => count === 0));
 });
 

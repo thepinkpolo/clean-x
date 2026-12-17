@@ -21,6 +21,7 @@
       "content/features/registry.js",
       "content/features/ads.js",
       "content/features/interface.js",
+      "content/features/sidebar.js",
       "content/native-tooltips.js",
       "content/timeline.js"
     ],

@@ -105,10 +105,52 @@ const xAdapter = (() => {
       '[data-slot^="xds-menu-"]', '[data-slot^="xds-popover-"]', '[data-slot^="xds-toast-"]',
       'img', 'video', 'audio'
     ].join(', '),
-    profileActions: /^(?:follow|following|unfollow|profile summary|takip et|takip ediliyor|takibi bırak|profil özeti)$/i
+    profileActions: /^(?:follow|following|unfollow|profile summary|takip et|takip ediliyor|takibi bırak|profil özeti)$/i,
+    sidebarRoot: '[data-rail-overflow]',
+    sidebarItem: '[data-rail-overflow] nav a[href], [data-rail-overflow] nav button[data-slot="xds-menu-trigger"], [data-rail-overflow] a[href="/compose/post"]'
   };
 
   ui.imageEdit = `:is(article, [aria-modal="true"]) :is(${button}, a[href]):is(${ui.imageEditHook}, [title])`;
+
+  const sidebarRoutes = new Map([
+    ['/home', 'home'],
+    ['/explore', 'explore'],
+    ['/notifications', 'notifications'],
+    ['/i/connect_people', 'follow'],
+    ['/i/chat', 'chat'],
+    ['/i/calls', 'calls'],
+    ['/i/grok', 'grok'],
+    ['/i/history', 'history'],
+    ['/i/jf/creators/studio', 'creatorStudio'],
+    ['/compose/articles', 'articles'],
+    ['/i/premium_sign_up', 'premium']
+  ]);
+
+  function sidebarPath(href) {
+    try {
+      return new URL(href, 'https://x.com').pathname.replace(/\/+$/, '') || '/';
+    } catch {
+      return String(href || '').split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+    }
+  }
+
+  function sidebarItemId(element) {
+    if (!element || !element.closest(ui.sidebarRoot)) return null;
+    if (element.matches('a[href="/compose/post"]')) return 'compose';
+    if (element.matches('button[data-slot="xds-menu-trigger"]') && element.closest('nav')) return 'more';
+    if (!element.matches('a[href]')) return null;
+    const path = sidebarPath(element.getAttribute('href'));
+    const route = sidebarRoutes.get(path.toLowerCase());
+    if (route) return route;
+    if (element.matches('[data-testid="premium-signup-tab"]')) return 'premium';
+    const icon = element.querySelector('svg[data-icon]')?.getAttribute('data-icon') || '';
+    if (icon === 'icon-rocket' || icon === 'icon-rocket-fill') return 'creatorStudio';
+    if (icon === 'icon-articles' || icon === 'icon-articles-fill') return 'articles';
+    if (icon === 'icon-verified-premium' || icon === 'icon-verified-premium-fill') return 'premium';
+    if (icon === 'icon-person' || icon === 'icon-person-fill') return 'profile';
+    const label = normalizeLabel(element.textContent || '').toLowerCase();
+    return label === 'profil' || label === 'profile' ? 'profile' : null;
+  }
 
   function parseStatus(href) {
     const match = statusPath.exec(href || '');
@@ -162,6 +204,7 @@ const xAdapter = (() => {
     parseProfileHandle,
     normalizeLabel,
     parseAdLabel,
-    hasTwclidUrl
+    hasTwclidUrl,
+    sidebarItemId
   };
 })();

@@ -13,6 +13,7 @@ const importButton = document.getElementById('import-settings');
 const total = document.getElementById('total');
 const breakdown = document.querySelectorAll('[data-counter]');
 const featureInputs = document.querySelectorAll('[data-feature]');
+const sidebarInputs = document.querySelectorAll('[data-sidebar-item]');
 let reading = false;
 let refreshQueued = false;
 let resetPending = false;
@@ -49,9 +50,12 @@ function render(stats) {
   }
 }
 
-function syncFeatures() {
+function syncSettings() {
   for (const input of featureInputs) {
     input.checked = xSettings.isEnabled(input.dataset.feature);
+  }
+  for (const input of sidebarInputs) {
+    input.checked = xSettings.isSidebarVisible(input.dataset.sidebarItem);
   }
 }
 
@@ -73,19 +77,28 @@ async function refresh() {
   reading = false;
 }
 
+async function saveSetting(input, save) {
+  input.disabled = true;
+  try {
+    await save();
+    settingsError.hidden = true;
+  } catch {
+    syncSettings();
+    settingsError.hidden = false;
+  } finally {
+    input.disabled = false;
+  }
+}
+
 for (const input of featureInputs) {
-  input.addEventListener('change', async () => {
-    const feature = input.dataset.feature;
-    input.disabled = true;
-    try {
-      await xSettings.setFeature(feature, input.checked);
-      settingsError.hidden = true;
-    } catch {
-      syncFeatures();
-      settingsError.hidden = false;
-    } finally {
-      input.disabled = false;
-    }
+  input.addEventListener('change', () => {
+    saveSetting(input, () => xSettings.setFeature(input.dataset.feature, input.checked));
+  });
+}
+
+for (const input of sidebarInputs) {
+  input.addEventListener('change', () => {
+    saveSetting(input, () => xSettings.setSidebarItem(input.dataset.sidebarItem, input.checked));
   });
 }
 
@@ -126,7 +139,7 @@ importButton.addEventListener('click', async () => {
   importButton.disabled = true;
   try {
     await xSettings.importSettings(settingsJson.value);
-    syncFeatures();
+    syncSettings();
     showStatus(message('settingsImportedMessage'));
   } catch {
     showStatus(message('settingsInvalidMessage'), true);
@@ -142,8 +155,8 @@ chrome.storage.local.onChanged.addListener(changes => {
 async function init() {
   await xSettings.load();
   xSettings.init();
-  syncFeatures();
-  xSettings.subscribe(syncFeatures);
+  syncSettings();
+  xSettings.subscribe(syncSettings);
   refresh();
 }
 

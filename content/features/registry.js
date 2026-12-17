@@ -5,14 +5,14 @@ const xFeatureRegistry = (() => {
   const features = [];
 
   function register(feature) {
-    if (!feature?.id || !feature?.kind || !feature?.settingKey) {
+    if (!feature?.id || !feature?.kind) {
       throw new Error('Invalid feature definition');
     }
     features.push(feature);
   }
 
   function enabled(feature) {
-    return xSettings.isEnabled(feature.settingKey);
+    return feature.settingKey ? xSettings.isEnabled(feature.settingKey) : true;
   }
 
   function inspectPost(article) {

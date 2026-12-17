@@ -17,12 +17,13 @@ const mediaViewer = await readFile(new URL('./fixtures/media-viewer.html', impor
 const mediaSidebar = await readFile(new URL('./fixtures/media-sidebar.html', import.meta.url), 'utf8');
 const imageAd = await readFile(new URL('./fixtures/image-ad.html', import.meta.url), 'utf8');
 const headerLabel = await readFile(new URL('./fixtures/header-label.html', import.meta.url), 'utf8');
+const sidebarPage = await readFile(new URL('./fixtures/sidebar.html', import.meta.url), 'utf8');
 const virtualReplies = await readFile(new URL('./fixtures/virtual-replies.html', import.meta.url), 'utf8');
 const fixtures = new Map([
   ['/home', fixture], ['/fixture/status/200', discussion], ['/fixture/ui', interfacePage],
   ['/fixture/status/200/photo/1', mediaViewer], ['/fixture/status/300', imageAd],
   ['/fixture/status/400', virtualReplies], ['/fixture/header-label', headerLabel],
-  ['/fixture/status/500/photo/1', mediaSidebar]
+  ['/fixture/status/500/photo/1', mediaSidebar], ['/fixture/sidebar', sidebarPage]
 ]);
 const hiddenAttribute = 'data-xadblock-hidden';
 
@@ -101,6 +102,15 @@ const waitForHide = (page, selector, hidden) => page.waitForFunction(
       (getComputedStyle(node).display === 'none') === hidden;
   },
   { selector, hidden, hiddenAttribute }, { timeout: 5000 }
+);
+
+const waitForUi = (page, selector, hidden) => page.waitForFunction(
+  ({ selector, hidden, uiAttribute }) => {
+    const node = document.querySelector(selector);
+    return node && node.hasAttribute(uiAttribute) === hidden &&
+      (getComputedStyle(node).display === 'none') === hidden;
+  },
+  { selector, hidden, uiAttribute: 'data-xadblock-ui' }, { timeout: 5000 }
 );
 
 const expectHidden = async (page, ids, hidden) => {
@@ -231,7 +241,7 @@ test('unpacked Chromium extension hides, restores, counts, localizes and persist
     assert.equal(retiredReply, false);
     assert.deepEqual(await readStats(popup), ['30']);
     await waitForText(popup, '[data-counter="ads"]', 30);
-    assert.equal(await popup.locator('.breakdown dd').count(), 8);
+    assert.equal(await popup.locator('.breakdown dd').count(), 9);
 
     if (process.env.X_ADBLOCK_POPUP_SCREENSHOT) {
       await popup.locator('main').screenshot({ path: process.env.X_ADBLOCK_POPUP_SCREENSHOT });
@@ -343,7 +353,7 @@ test('interface filters hide controls, cards and tooltips and persist counters a
     assert.equal(detachedTitle, 'Güncellenen profil bilgisi');
     await waitForTitle('#author', '');
     assert.deepEqual(await readStats(popup), ['19']);
-    assert.deepEqual(await popup.locator('.breakdown dd').allTextContents(), ['0', '2', '2', '7', '1', '2', '2', '3']);
+    assert.deepEqual(await popup.locator('.breakdown dd').allTextContents(), ['0', '2', '2', '7', '1', '2', '2', '3', '0']);
     const { stats } = await worker.evaluate(() => chrome.storage.local.get('stats'));
     assert.deepEqual(Object.keys(stats).sort(), ['format', 'totalsByType']);
     assert.equal(await badge(worker), '');
@@ -602,6 +612,67 @@ test('popup category toggles restore and re-hide features without recounting', {
   });
 });
 
+test('sidebar items can be toggled individually and persisted', { timeout: 30000 }, async () => {
+  await withExtensionContext(async context => {
+    const { worker, popup } = await openPopup(context);
+    const page = await openFixture(context, '/fixture/sidebar');
+    assert.equal(await page.locator('[data-xadblock-ui]').count(), 0);
+    assert.equal(await page.locator('#x-logo').isVisible(), true);
+    assert.equal(await page.locator('#account-menu').isVisible(), true);
+
+    await popup.locator('.sidebar-settings summary').click();
+    const sidebarInput = id => popup.locator(`[data-sidebar-item="${id}"]`);
+    for (const id of ['home', 'explore', 'profile', 'more', 'compose']) {
+      assert.equal(await sidebarInput(id).isChecked(), true);
+      await sidebarInput(id).uncheck();
+    }
+    for (const selector of ['#nav-home', '#nav-explore', '#nav-profile', '#nav-more', '#sidebar-compose-post']) {
+      await waitForUi(page, selector, true);
+    }
+    for (const selector of ['#nav-notifications', '#nav-grok', '#nav-creator-studio', '#nav-articles',
+      '#nav-premium', '#x-logo', '#account-menu', '#feed-home-link', '#feed-explore-link',
+      '#feed-profile-link', '#normal-post']) {
+      assert.equal(await page.locator(selector).isVisible(), true);
+    }
+    await waitForText(popup, '[data-counter="sidebarItems"]', '5');
+
+    await sidebarInput('home').check();
+    await waitForUi(page, '#nav-home', false);
+    await sidebarInput('home').uncheck();
+    await waitForUi(page, '#nav-home', true);
+    assert.equal(await popup.locator('[data-counter="sidebarItems"]').textContent(), '5');
+
+    await popup.reload();
+    await popup.waitForFunction(() => document.querySelector('[data-sidebar-item="home"]')?.checked === false);
+    await page.reload();
+    await waitForUi(page, '#nav-home', true);
+    await waitForUi(page, '#nav-explore', true);
+    await waitForUi(page, '#nav-profile', true);
+
+    await popup.locator('#export-settings').click();
+    const exported = JSON.parse(await popup.locator('#settings-json').inputValue());
+    assert.equal(exported.version, 2);
+    assert.equal(exported.sidebar.home, false);
+    assert.equal(exported.sidebar.explore, false);
+    assert.equal(exported.features.ads, true);
+
+    await popup.locator('#settings-json').fill(JSON.stringify({
+      version: 2,
+      features: { ads: true },
+      sidebar: { home: true, explore: true, notifications: false }
+    }));
+    await popup.locator('#import-settings').click();
+    await popup.waitForFunction(() => document.querySelector('[data-sidebar-item="home"]')?.checked === true);
+    await waitForUi(page, '#nav-home', false);
+    await waitForUi(page, '#nav-notifications', true);
+    await waitForUi(page, '#nav-explore', false);
+    const { settings } = await worker.evaluate(() => chrome.storage.local.get('settings'));
+    assert.equal(settings.version, 2);
+    assert.equal(settings.sidebar.home, true);
+    assert.equal(settings.sidebar.notifications, false);
+  });
+});
+
 test('popup resets counters and exports or imports settings safely', { timeout: 30000 }, async () => {
   await withExtensionContext(async context => {
     const { worker, popup } = await openPopup(context);
@@ -634,7 +705,7 @@ test('popup resets counters and exports or imports settings safely', { timeout: 
     assert.deepEqual(await readStats(popup), ['12']);
     await popup.locator('#reset-stats').click();
     await waitForText(popup, '#total', '0');
-    assert.deepEqual(await popup.locator('.breakdown dd').allTextContents(), Array(8).fill('0'));
+    assert.deepEqual(await popup.locator('.breakdown dd').allTextContents(), Array(9).fill('0'));
     assert.equal(await adsToggle.isChecked(), true);
     const { stats } = await worker.evaluate(() => chrome.storage.local.get('stats'));
     assert.equal(stats.totalsByType.ads, 0);
