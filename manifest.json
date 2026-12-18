@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Clean X",
   "description": "__MSG_extensionDescription__",
-  "version": "1.5.2",
+  "version": "1.6.0",
   "minimum_chrome_version": "111",
   "default_locale": "en",
   "permissions": ["storage"],

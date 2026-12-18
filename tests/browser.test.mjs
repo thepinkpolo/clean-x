@@ -809,6 +809,77 @@ test('word and account filters hide matching posts and restore when cleared', { 
   });
 });
 
+test('smoke: all feature toggles can be disabled and re-enabled together', { timeout: 30000 }, async () => {
+  await withExtensionContext(async context => {
+    const { popup } = await openPopup(context);
+    const timeline = await openTimeline(context, 'x.com');
+    const ui = await openFixture(context, '/fixture/ui');
+    const sidebar = await openFixture(context, '/fixture/sidebar');
+    const rightSidebar = await openFixture(context, '/fixture/right-sidebar');
+    const timelineFilters = await openFixture(context, '/fixture/timeline-filters');
+    const muted = await openFixture(context, '/fixture/muted-filters');
+    await waitForHide(timeline, '#turkish', true);
+    await waitForUi(ui, '#post-grok', true);
+    await waitForUi(ui, '#pip', true);
+    await openPopupSection(popup, 'section-data');
+
+    const allOff = {
+      version: 4,
+      features: { ads: false, grok: false, profileCards: false, tooltips: false, mediaControls: false },
+      sidebar: {
+        home: true, explore: true, notifications: true, follow: true, chat: true, calls: true,
+        grok: true, history: true, creatorStudio: true, articles: true, premium: true, profile: true,
+        more: true, compose: true
+      },
+      rightSidebar: { trends: true, whoToFollow: true, premium: true, live: true, footer: true },
+      timeline: { hideReposts: false, hideReplies: false },
+      filters: { enabled: false, wholeWord: false, mutedWords: [], mutedAccounts: [] }
+    };
+    await popup.locator('#settings-json').fill(JSON.stringify(allOff));
+    await popup.locator('#import-settings').click();
+    await waitForHide(timeline, '#turkish', false);
+    await waitForUi(ui, '#post-grok', false);
+    await waitForUi(ui, '#pip', false);
+    for (const page of [sidebar, rightSidebar, timelineFilters, muted]) {
+      assert.equal(await page.locator('[data-xadblock-hidden], [data-xadblock-ui]').count(), 0);
+    }
+
+    const allOn = {
+      version: 4,
+      features: { ads: true, grok: true, profileCards: true, tooltips: true, mediaControls: true },
+      sidebar: {
+        home: false, explore: false, notifications: false, follow: false, chat: false, calls: false,
+        grok: false, history: false, creatorStudio: false, articles: false, premium: false, profile: false,
+        more: false, compose: false
+      },
+      rightSidebar: { trends: false, whoToFollow: false, premium: false, live: false, footer: false },
+      timeline: { hideReposts: true, hideReplies: true },
+      filters: { enabled: true, wholeWord: false, mutedWords: ['reklam'], mutedAccounts: ['https://x.com/TargetUser'] }
+    };
+    await popup.locator('#settings-json').fill(JSON.stringify(allOn));
+    await popup.locator('#import-settings').click();
+    await waitForHide(timeline, '#turkish', true);
+    await waitForUi(ui, '#post-grok', true);
+    await waitForUi(ui, '#pip', true);
+    await waitForUi(sidebar, '#nav-home', true);
+    await waitForUi(sidebar, '#sidebar-compose-post', true);
+    assert.equal(await sidebar.locator('#x-logo').isVisible(), true);
+    await waitForUi(rightSidebar, '#trends-section', true);
+    await waitForUi(rightSidebar, '#who-section', true);
+    await waitForUi(rightSidebar, '#premium-promo', true);
+    await waitForUi(rightSidebar, '#live-section', true);
+    await waitForUi(rightSidebar, '#footer-nav', true);
+    assert.equal(await rightSidebar.locator('#search-form').isVisible(), true);
+    await waitForHide(timelineFilters, '#repost-post', true);
+    await waitForHide(timelineFilters, '#reply-post', true);
+    await waitForHide(timelineFilters, '#normal-post', false);
+    await waitForHide(muted, '#post-reklam', true);
+    await waitForHide(muted, '#post-target', true);
+    await waitForHide(muted, '#post-normal', false);
+    assert.equal(await popup.locator('.breakdown dd').count(), 12);
+  });
+});
+
 test('popup resets counters and exports or imports settings safely', { timeout: 30000 }, async () => {
   await withExtensionContext(async context => {
     const { worker, popup } = await openPopup(context);

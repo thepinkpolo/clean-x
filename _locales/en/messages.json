@@ -1,5 +1,5 @@
 {
-  "extensionDescription": {"message": "Clean X hides ads, hover overlays and selected post, image and video controls on X."},
+  "extensionDescription": {"message": "Clean X hides ads, cleans up X's sidebars and filters words, accounts, reposts and replies."},
   "totalLabel": {"message": "Total items hidden"},
   "breakdownLabel": {"message": "All-time counts by type"},
   "filtersLabel": {"message": "Filters"},
