@@ -2,6 +2,8 @@
 
 Clean X, X’teki reklamları temizleyen, kalabalık arayüz bölümlerini sadeleştiren ve ne göreceğiniz üzerinde birkaç ek kontrol veren küçük bir Chrome eklentisidir. Yalnızca `x.com` ve `twitter.com` üzerinde çalışır; her şey tarayıcının içinde yerel olarak yürür.
 
+![Clean X penceresi: ana filtreler, sidebar seçenekleri, kelime ve hesap filtreleri](docs/popup-tr.png)
+
 ## Neler yapar?
 
 - Ana akış, yanıtlar, arama ve medya yan panellerindeki sponsorlu gönderileri gizler
@@ -18,10 +20,10 @@ Reklamdan bahseden veya içinde "reklam" kelimesi geçen normal gönderilere, si
 
 ## Kurulum
 
-1. Bu depoyu indirin veya klonlayın.
+1. [Son sürümün](https://github.com/thepinkpolo/clean-x/releases/latest) zip dosyasını indirip çıkarın veya bu depoyu klonlayın.
 2. Chrome’da `chrome://extensions` adresini açın.
 3. **Geliştirici modu** seçeneğini açın.
-4. **Paketlenmemiş öğe yükle** düğmesine basıp bu klasörü seçin.
+4. **Paketlenmemiş öğe yükle** düğmesine basıp çıkardığınız veya klonladığınız klasörü seçin.
 5. Açık X sekmelerini yenileyin.
 
 Chrome 111 veya üzeri gerekir.
@@ -64,3 +66,7 @@ npm test
 ```
 
 English: [README.md](README.md)
+
+## Lisans
+
+[MIT](LICENSE)

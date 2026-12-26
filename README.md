@@ -2,6 +2,8 @@
 
 Clean X is a small Chrome extension that removes ads from X, tidies up the crowded parts of the interface and gives you a few extra controls over what you see. It runs only on `x.com` and `twitter.com`, and everything happens locally in the browser.
 
+![Clean X popup showing the main filters, the sidebar options and the word and account filters](docs/popup-en.png)
+
 ## What it does
 
 - Hides promoted posts in the timeline, replies, search and media sidebars
@@ -18,10 +20,10 @@ Normal posts are left alone unless they match a word/account filter you set up. 
 
 ## Install
 
-1. Download or clone this repository.
+1. Download the zip from the [latest release](https://github.com/thepinkpolo/clean-x/releases/latest) and extract it, or clone this repository.
 2. Open `chrome://extensions` in Chrome.
 3. Turn on **Developer mode**.
-4. Click **Load unpacked** and select this folder.
+4. Click **Load unpacked** and select the extracted or cloned folder.
 5. Refresh any open X tabs.
 
 Requires Chrome 111 or newer.
@@ -62,5 +64,9 @@ Browser tests use Playwright and Chromium. They load the real unpacked extension
 ```sh
 npm test
 ```
+
+## License
+
+[MIT](LICENSE)
 
 Türkçe açıklama: [README.tr.md](README.tr.md)
